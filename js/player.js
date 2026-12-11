@@ -1,20 +1,31 @@
 /**
- * Shared player state for every view: the current song, its analysis, and playback.
- * Views subscribe with player.on(fn) and get (state, event) where event is one of
- * "loading", "song", "play", "pause", "time".
+ * Shared player state for every view: the current song, its analysis, the attacked
+ * version (if any), and playback. Views subscribe with player.on(fn) and get
+ * (state, event) where event is one of "loading", "song", "attack", "listen", "play",
+ * "pause", "time".
  */
 import { analyze } from "./engine/index.js";
 import { audioContext, loadAudio } from "./audio.js";
 
 export function createPlayer() {
   const listeners = new Set();
-  const state = { song: null, buffer: null, analysis: null, playing: false, time: 0, error: null };
+  const state = {
+    song: null,
+    buffer: null, // original audio
+    analysis: null, // original spectrogram, stars, fingerprints
+    attacked: null, // {buffer, analysis, comparison} once an attack is applied
+    listen: "original", // which version plays: "original" or "attacked"
+    playing: false,
+    time: 0,
+    error: null,
+  };
   let source = null;
   let startedAt = 0;
   let frame = 0;
   let request = 0;
 
   const emit = (event) => listeners.forEach((fn) => fn(state, event));
+  const current = () => (state.listen === "attacked" && state.attacked ? state.attacked.buffer : state.buffer);
   const duration = () => state.buffer?.duration ?? 0;
 
   async function select(song) {
@@ -22,6 +33,7 @@ export function createPlayer() {
     const mine = ++request;
     state.song = song;
     state.error = null;
+    state.attacked = null;
     emit("loading");
     try {
       const { buffer, samples } = await loadAudio(song.id);
@@ -37,13 +49,21 @@ export function createPlayer() {
     }
   }
 
+  /** Swaps what's playing without losing the reader's place. */
+  function restartIfPlaying(change) {
+    const wasPlaying = state.playing;
+    pause();
+    change();
+    if (wasPlaying) play();
+  }
+
   function play() {
     if (!state.buffer || state.playing) return;
     const ctx = audioContext();
     ctx.resume();
     if (state.time >= duration()) state.time = 0;
     source = ctx.createBufferSource();
-    source.buffer = state.buffer;
+    source.buffer = current();
     source.connect(ctx.destination);
     source.start(0, state.time);
     startedAt = ctx.currentTime - state.time;
@@ -73,11 +93,27 @@ export function createPlayer() {
   }
 
   function seek(time) {
-    const wasPlaying = state.playing;
-    pause();
-    state.time = Math.max(0, Math.min(time, duration()));
-    emit("time");
-    if (wasPlaying) play();
+    restartIfPlaying(() => {
+      state.time = Math.max(0, Math.min(time, duration()));
+      emit("time");
+    });
+  }
+
+  /** @param {null | {buffer: AudioBuffer, analysis: object, comparison: object}} attacked */
+  function setAttacked(attacked) {
+    restartIfPlaying(() => {
+      state.attacked = attacked;
+      if (!attacked) state.listen = "original";
+      emit("attack");
+    });
+  }
+
+  function setListen(mode) {
+    if (mode === state.listen || (mode === "attacked" && !state.attacked)) return;
+    restartIfPlaying(() => {
+      state.listen = mode;
+      emit("listen");
+    });
   }
 
   return {
@@ -86,6 +122,8 @@ export function createPlayer() {
     play,
     pause,
     seek,
+    setAttacked,
+    setListen,
     toggle: () => (state.playing ? pause() : play()),
     on(fn) {
       listeners.add(fn);

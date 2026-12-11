@@ -2,6 +2,7 @@
 import { placeholder } from "./views/placeholder.js";
 import { mountSpectrogram } from "./views/spectrogram.js";
 import { mountStarmap } from "./views/starmap.js";
+import { mountAttack } from "./views/attack.js";
 
 export const SECTIONS = [
   {
@@ -19,8 +20,8 @@ export const SECTIONS = [
   {
     id: "attack",
     title: "Attack it",
-    text: "Add noise, erase parts of the song, or talk over it. Which stars survive?",
-    mount: placeholder("Attack controls"),
+    text: "Now try to stop it. Add hiss or the chatter of a crowded bar, or paint over the spectrogram to erase sounds, then press play to hear what's left. Stars that the attack drowns out are lost; some new, fake stars appear in the noise.",
+    mount: mountAttack,
   },
   {
     id: "match",

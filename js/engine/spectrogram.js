@@ -17,7 +17,8 @@ function hann(n) {
 
 /**
  * @param {Float32Array} samples mono audio at cfg.sampleRate
- * @returns {{frames: number, bins: number, db: Float32Array, secondsPerFrame: number, hzPerBin: number}}
+ * @returns {{frames: number, bins: number, db: Float32Array, secondsPerFrame: number, hzPerBin: number, startSeconds: number}}
+ *   frame f is centered at startSeconds + f * secondsPerFrame; bin b is centered at b * hzPerBin
  *   db[frame * bins + bin] is the loudness of that bin in that frame, in dB where 0 dB is
  *   a full-volume sine wave (so real audio is mostly negative)
  */
@@ -42,5 +43,5 @@ export function spectrogram(samples, cfg = CONFIG) {
       db[row + b] = 10 * Math.log10(re[b] * re[b] + im[b] * im[b] + 1e-20) - fullScale;
     }
   }
-  return { frames, bins, db, secondsPerFrame: hop / cfg.sampleRate, hzPerBin: cfg.sampleRate / n };
+  return { frames, bins, db, secondsPerFrame: hop / cfg.sampleRate, hzPerBin: cfg.sampleRate / n, startSeconds: n / 2 / cfg.sampleRate };
 }

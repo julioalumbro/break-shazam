@@ -38,7 +38,8 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
 - [x] Choose the 12 playable songs
 - [x] Engine: spectrogram, stars, fingerprints, matcher
 - [x] Views: spectrogram, star map (shared player, synced playhead, fade to stars, star neighborhoods)
-- [ ] Views: attacks, match race, weak spot
+- [x] Views: attack it (hiss or crowded-bar noise, paint to erase; survived / lost / fake stars)
+- [ ] Views: match race, weak spot
 - [ ] Publish on GitHub Pages
 - [ ] PDF write-up
 

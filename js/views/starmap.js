@@ -4,7 +4,7 @@
  */
 import * as d3 from "d3";
 import { CONFIG } from "../engine/config.js";
-import { createChart, drawSpectrogram, formatHz, loudnessColor, spectrogramImage } from "./chart.js";
+import { binCenter, createChart, drawSpectrogram, formatHz, frameCenter, loudnessColor, spectrogramImage } from "./chart.js";
 import { loudnessLegend, RANGE_DB } from "./spectrogram.js";
 
 const LIT_SECONDS = 0.12; // stars this close to the playhead light up
@@ -45,8 +45,8 @@ export function mountStarmap(view, { player }) {
   let circles = d3.select(null);
 
   const fade = () => slider.value / 100;
-  const starTime = (star) => (star.t + 0.5) * analysis.spec.secondsPerFrame;
-  const starHz = (star) => (star.f + 0.5) * analysis.spec.hzPerBin;
+  const starTime = (star) => frameCenter(analysis.spec, star.t);
+  const starHz = (star) => binCenter(analysis.spec, star.f);
 
   function render() {
     if (!analysis) return;
@@ -97,10 +97,10 @@ export function mountStarmap(view, { player }) {
       const { t, f } = p.star;
       const R = CONFIG.freqRadius;
       const T = CONFIG.timeRadius;
-      const left = chart.x(Math.max(0, t - T) * spec.secondsPerFrame);
-      const right = chart.x(Math.min(spec.frames, t + T + 1) * spec.secondsPerFrame);
-      const top = chart.y(Math.min(spec.bins, f + R + 1) * spec.hzPerBin);
-      const bottom = chart.y(Math.max(0, f - R) * spec.hzPerBin);
+      const left = Math.max(chart.x.range()[0], chart.x(frameCenter(spec, t - T - 0.5)));
+      const right = Math.min(chart.x.range()[1], chart.x(frameCenter(spec, t + T + 0.5)));
+      const top = Math.max(chart.y.range()[1], chart.y(binCenter(spec, f + R + 0.5)));
+      const bottom = Math.min(chart.y.range()[0], chart.y(binCenter(spec, f - R - 0.5)));
       box.attr("x", left).attr("y", top).attr("width", right - left).attr("height", bottom - top);
       ring.attr("cx", p.x).attr("cy", p.y);
       chart.hover.attr("visibility", "visible");

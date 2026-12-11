@@ -7,6 +7,12 @@ import * as d3 from "d3";
 export const MARGIN = { top: 12, right: 16, bottom: 44, left: 64 };
 
 export const formatTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+/** Where spectrogram cells sit: frame f is centered at frameCenter(spec, f), bin b at binCenter(spec, b). */
+export const frameCenter = (spec, f) => spec.startSeconds + f * spec.secondsPerFrame;
+export const frameAt = (spec, seconds) => Math.round((seconds - spec.startSeconds) / spec.secondsPerFrame);
+export const binCenter = (spec, b) => b * spec.hzPerBin;
+export const binAt = (spec, hz) => Math.round(hz / spec.hzPerBin);
+
 export const formatHz = (hz) => (hz >= 1000 ? `${(hz / 1000).toFixed(2)} kHz` : `${Math.round(hz)} Hz`);
 
 export function createChart(container, { height = 320, label }) {
@@ -112,26 +118,36 @@ export function spectrogramImage(spec, color, rangeDb) {
   return { image: offscreen, loudest };
 }
 
-/** Draws a spectrogram image into the chart's plot area at the given opacity. */
-export function drawSpectrogram(chart, img, spec, opacity = 1) {
+/**
+ * Draws one-pixel-per-cell images (a spectrogram, then any overlays such as an erase mask)
+ * into the chart's plot area. Each layer is {image, opacity}; the first clears the canvas.
+ */
+export function drawLayers(chart, spec, layers) {
   const ctx = chart.canvas.getContext("2d");
   const dpr = window.devicePixelRatio || 1;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, chart.canvas.width, chart.canvas.height);
   const [x0, x1] = chart.x.range();
   const [y1, y0] = chart.y.range();
-  // The image covers frames * secondsPerFrame seconds and bins * hzPerBin Hz.
-  const w = chart.x(spec.frames * spec.secondsPerFrame) - x0;
-  const h = y1 - chart.y(spec.bins * spec.hzPerBin);
+  // Cell edges sit half a cell either side of their centers.
+  const left = chart.x(frameCenter(spec, -0.5));
+  const right = chart.x(frameCenter(spec, spec.frames - 0.5));
+  const top = chart.y(binCenter(spec, spec.bins - 0.5));
+  const bottom = chart.y(binCenter(spec, -0.5));
   ctx.save();
   ctx.beginPath();
   ctx.rect(x0, y0, x1 - x0, y1 - y0);
   ctx.clip();
-  ctx.globalAlpha = opacity;
   ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(img.image, x0, y1 - h, w, h);
+  for (const { image, opacity = 1 } of layers) {
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(image, left, top, right - left, bottom - top);
+  }
   ctx.restore();
 }
+
+/** Draws a spectrogram image into the chart's plot area at the given opacity. */
+export const drawSpectrogram = (chart, img, spec, opacity = 1) => drawLayers(chart, spec, [{ image: img.image, opacity }]);
 
 /** Loudness colors: one hue, from the panel color (quiet) up to light blue (loud). */
 export const loudnessColor = d3.interpolateRgbBasis(["#141b3a", "#0f4a96", "#257de0", "#84b9f3", "#cce3fd"]);

@@ -22,10 +22,24 @@ export function mountPlayerBar(bar, player, songs) {
   const clock = document.createElement("span");
   clock.className = "clock";
 
+  // Which version plays, once the reader has attacked the song.
+  const listen = document.createElement("div");
+  listen.className = "segmented";
+  listen.setAttribute("role", "group");
+  listen.setAttribute("aria-label", "Version to hear");
+  const listenButtons = ["original", "attacked"].map((mode) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = mode === "original" ? "Original" : "Attacked";
+    b.addEventListener("click", () => player.setListen(mode));
+    listen.append(b);
+    return [mode, b];
+  });
+
   const credit = document.createElement("p");
   credit.className = "credit";
 
-  bar.append(button, picker, clock, credit);
+  bar.append(button, picker, clock, listen, credit);
 
   function renderCredit(song) {
     const songLink = Object.assign(document.createElement("a"), { href: song.url, textContent: song.title });
@@ -41,6 +55,10 @@ export function mountPlayerBar(bar, player, songs) {
     const total = Math.round(state.buffer?.duration ?? 0);
     clock.textContent = event === "loading" ? "Loading…" : `${formatTime(state.time)} / ${formatTime(total)}`;
     if (state.error) clock.textContent = "Couldn't load this song";
+    for (const [mode, b] of listenButtons) {
+      b.setAttribute("aria-pressed", String(state.listen === mode));
+      b.disabled = mode === "attacked" && !state.attacked;
+    }
     if (event === "loading") {
       picker.value = String(state.song.id);
       renderCredit(state.song);

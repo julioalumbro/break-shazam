@@ -1,6 +1,6 @@
 /** Section 1, "See the sound": the current song's spectrogram, with a synced playhead. */
 import { CONFIG } from "../engine/config.js";
-import { createChart, drawSpectrogram, formatHz, loudnessColor, spectrogramImage } from "./chart.js";
+import { binAt, createChart, drawSpectrogram, formatHz, frameAt, loudnessColor, spectrogramImage } from "./chart.js";
 
 export const RANGE_DB = 70; // colors span the loudest 70 dB of each song
 
@@ -55,8 +55,8 @@ export function mountSpectrogram(view, { player }) {
       if (!analysis) return;
       const [px, py] = [event.offsetX, event.offsetY];
       const { spec } = analysis;
-      const frame = Math.floor(chart.x.invert(px) / spec.secondsPerFrame);
-      const bin = Math.floor(chart.y.invert(py) / spec.hzPerBin);
+      const frame = frameAt(spec, chart.x.invert(px));
+      const bin = binAt(spec, chart.y.invert(py));
       if (frame < 0 || frame >= spec.frames || bin < 0 || bin >= spec.bins) return hide();
       const db = spec.db[frame * spec.bins + bin];
       const [x0, x1] = chart.x.range();
