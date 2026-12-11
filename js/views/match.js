@@ -7,24 +7,17 @@
  *   - spike: the same matches counted by start time; the diagonal becomes one tall bar
  */
 import * as d3 from "d3";
-import { analyze, CONFIG, match, matchPairs } from "../engine/index.js";
+import { CHANCE_MAX, CONFIG, isConfident, matchPairs } from "../engine/index.js";
+import { listen } from "../listen.js";
 import { formatTime } from "./chart.js";
 
 const CLIP_SECONDS = 5;
-const MIN_SECONDS = 1; // don't guess from less than this
 const UPDATE_MS = 200; // how often to re-listen while playing
 const TOP = 5;
 const SECONDS_PER_FRAME = CONFIG.hopSize / CONFIG.sampleRate;
 const SONG_SECONDS = 30;
 
-/**
- * Is the top result clearly ahead? Measured on one 5-second clip from each of the 200 songs,
- * clean and with -20 to 0 dB noise (1,000 clips): a wrong song never scored above 5 by chance.
- * So a match needs more votes than that, and twice the runner-up.
- */
-export const CHANCE_MAX = 5;
-export const isConfident = (best, second) =>
-  Boolean(best) && best.score > CHANCE_MAX && best.score >= 2 * (second?.score ?? 0);
+
 
 function element(tag, props = {}, ...children) {
   const el = Object.assign(document.createElement(tag), props);
@@ -77,29 +70,25 @@ export function mountMatch(view, { player, catalog, database }) {
     const now = performance.now();
     if (!force && now - lastRun < UPDATE_MS) return;
     lastRun = now;
-    const state = player.state;
-    const version = state.listen === "attacked" && state.attacked ? "attacked" : "original";
-    const samples = version === "attacked" ? state.attacked.samples : state.samples;
-    if (!db || !samples) return;
-
-    const end = Math.min(samples.length, Math.round(state.time * CONFIG.sampleRate));
-    const start = Math.max(0, end - CLIP_SECONDS * CONFIG.sampleRate);
-    if (end - start < MIN_SECONDS * CONFIG.sampleRate) {
+    if (!db || !player.state.samples) return;
+    const heard = listen(player.state, db, { top: TOP });
+    if (!heard) {
       results = [];
       pairs = [];
       verdict.replaceChildren("Press play. The matcher listens to the last 5 seconds of whatever is playing.");
       listening.textContent = "";
       return render();
     }
-    const prints = analyze(samples.subarray(start, end)).prints;
-    clipFrames = (end - start) / CONFIG.hopSize;
-    results = match(db, prints, { top: TOP });
+    const { prints, start, end, version, rate } = heard;
+    clipFrames = heard.clipFrames;
+    results = heard.results;
     if (!pinned || !results.some((r) => r.song === selected)) {
       selected = results[0]?.song ?? null;
       pinned = false;
     }
     pairs = selected === null ? [] : matchPairs(db, prints, selected);
-    listening.textContent = `Listening to ${formatTime(start / CONFIG.sampleRate)}–${formatTime(end / CONFIG.sampleRate)} of the ${version} version: ${prints.length} fingerprints, looked up in all ${catalog.length} songs.`;
+    const speed = rate === 1 ? "" : ` (played at ${rate.toFixed(2)}×)`;
+    listening.textContent = `Listening to ${formatTime(start)}–${formatTime(end)} of the ${version} version${speed}: ${prints.length} fingerprints, looked up in all ${catalog.length} songs.`;
     renderVerdict();
     render();
   }

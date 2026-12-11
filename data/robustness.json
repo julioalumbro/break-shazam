@@ -1,0 +1,148 @@
+{
+  "method": "Two 5-second clips per song (25% and 65% in), 200 songs. White noise at each signal-to-noise ratio; speed changes resample the whole song (pitch and tempo together). Recognized = right song first and isConfident.",
+  "clips": 400,
+  "noise": [
+    {
+      "snrDb": 30,
+      "recognized": 99
+    },
+    {
+      "snrDb": 20,
+      "recognized": 98.5
+    },
+    {
+      "snrDb": 10,
+      "recognized": 94.8
+    },
+    {
+      "snrDb": 5,
+      "recognized": 85.8
+    },
+    {
+      "snrDb": 0,
+      "recognized": 63.3
+    },
+    {
+      "snrDb": -5,
+      "recognized": 28.3
+    },
+    {
+      "snrDb": -10,
+      "recognized": 5.8
+    },
+    {
+      "snrDb": -15,
+      "recognized": 0.3
+    }
+  ],
+  "speed": [
+    {
+      "rate": 0.9,
+      "recognized": 0
+    },
+    {
+      "rate": 0.91,
+      "recognized": 0
+    },
+    {
+      "rate": 0.92,
+      "recognized": 0
+    },
+    {
+      "rate": 0.93,
+      "recognized": 0
+    },
+    {
+      "rate": 0.94,
+      "recognized": 0
+    },
+    {
+      "rate": 0.95,
+      "recognized": 0
+    },
+    {
+      "rate": 0.96,
+      "recognized": 0.5
+    },
+    {
+      "rate": 0.97,
+      "recognized": 0
+    },
+    {
+      "rate": 0.975,
+      "recognized": 0
+    },
+    {
+      "rate": 0.98,
+      "recognized": 0
+    },
+    {
+      "rate": 0.985,
+      "recognized": 1.5
+    },
+    {
+      "rate": 0.99,
+      "recognized": 14.5
+    },
+    {
+      "rate": 0.995,
+      "recognized": 77
+    },
+    {
+      "rate": 1,
+      "recognized": 99.3
+    },
+    {
+      "rate": 1.005,
+      "recognized": 86
+    },
+    {
+      "rate": 1.01,
+      "recognized": 15
+    },
+    {
+      "rate": 1.015,
+      "recognized": 2.3
+    },
+    {
+      "rate": 1.02,
+      "recognized": 0.3
+    },
+    {
+      "rate": 1.025,
+      "recognized": 0
+    },
+    {
+      "rate": 1.03,
+      "recognized": 0
+    },
+    {
+      "rate": 1.04,
+      "recognized": 0
+    },
+    {
+      "rate": 1.05,
+      "recognized": 0
+    },
+    {
+      "rate": 1.06,
+      "recognized": 0.3
+    },
+    {
+      "rate": 1.07,
+      "recognized": 0
+    },
+    {
+      "rate": 1.08,
+      "recognized": 0
+    },
+    {
+      "rate": 1.09,
+      "recognized": 0
+    },
+    {
+      "rate": 1.1,
+      "recognized": 0
+    }
+  ]
+}

@@ -120,7 +120,9 @@ export function spectrogramImage(spec, color, rangeDb) {
 
 /**
  * Draws one-pixel-per-cell images (a spectrogram, then any overlays such as an erase mask)
- * into the chart's plot area. Each layer is {image, opacity}; the first clears the canvas.
+ * into the chart's plot area. Each layer is {image, opacity, timeScale}; timeScale stretches
+ * the layer along the time axis (audio sped up by 1.03 is drawn 1.03x wider, back on the
+ * song's timeline).
  */
 export function drawLayers(chart, spec, layers) {
   const ctx = chart.canvas.getContext("2d");
@@ -129,9 +131,6 @@ export function drawLayers(chart, spec, layers) {
   ctx.clearRect(0, 0, chart.canvas.width, chart.canvas.height);
   const [x0, x1] = chart.x.range();
   const [y1, y0] = chart.y.range();
-  // Cell edges sit half a cell either side of their centers.
-  const left = chart.x(frameCenter(spec, -0.5));
-  const right = chart.x(frameCenter(spec, spec.frames - 0.5));
   const top = chart.y(binCenter(spec, spec.bins - 0.5));
   const bottom = chart.y(binCenter(spec, -0.5));
   ctx.save();
@@ -139,7 +138,10 @@ export function drawLayers(chart, spec, layers) {
   ctx.rect(x0, y0, x1 - x0, y1 - y0);
   ctx.clip();
   ctx.imageSmoothingEnabled = true;
-  for (const { image, opacity = 1 } of layers) {
+  for (const { image, opacity = 1, timeScale = 1 } of layers) {
+    // Cell edges sit half a cell either side of their centers.
+    const left = chart.x(frameCenter(spec, -0.5) * timeScale);
+    const right = chart.x(frameCenter(spec, spec.frames - 0.5) * timeScale);
     ctx.globalAlpha = opacity;
     ctx.drawImage(image, left, top, right - left, bottom - top);
   }

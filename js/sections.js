@@ -1,9 +1,10 @@
 /** The story, in reading order. Each mount(view, context) builds one section's visualization. */
-import { placeholder } from "./views/placeholder.js";
 import { mountSpectrogram } from "./views/spectrogram.js";
 import { mountStarmap } from "./views/starmap.js";
 import { mountAttack } from "./views/attack.js";
 import { mountMatch } from "./views/match.js";
+import { mountWeakSpot } from "./views/weak-spot.js";
+import { mountTakeaway } from "./views/takeaway.js";
 
 export const SECTIONS = [
   {
@@ -33,7 +34,13 @@ export const SECTIONS = [
   {
     id: "twist",
     title: "The weak spot",
-    text: "What is the smallest change that fools it?",
-    mount: placeholder("Speed and pitch challenge"),
+    text: "Noise as loud as the music barely slowed it down. Now try a change you would hardly notice: play the song a little faster or slower, like a record spun at the wrong speed. Every pitch moves up or down and every gap between stars shrinks or grows, so the fingerprints no longer match anything in the database.",
+    mount: mountWeakSpot,
+  },
+  {
+    id: "takeaway",
+    title: "What you just saw",
+    text: "",
+    mount: mountTakeaway,
   },
 ];

@@ -95,7 +95,7 @@ export function mountAttack(view, { player, attacks }) {
 
   function drawCanvas() {
     if (!spec) return;
-    const layers = [{ image: img.image, opacity: 0.55 }];
+    const layers = [{ image: img.image, opacity: 0.55, timeScale: player.state.attacked?.rate ?? 1 }];
     if (attacks.settings.mask?.count) layers.push({ image: maskImage, opacity: 0.22 });
     drawLayers(chart, spec, layers);
   }

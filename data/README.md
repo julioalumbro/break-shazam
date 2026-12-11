@@ -17,3 +17,6 @@ and writes their audio to `../audio/` as 128 kbps MP3s (5.6 MB in all).
 
 Song rules: skip NoDerivatives licenses, because the project edits the audio; at most one song per artist
 in each genre; every clip must decode as a full 30 seconds (one short clip was replaced).
+
+- `robustness.json`: share of 5-second clips recognized under white noise (+30 to -15 dB SNR) and speed changes
+  (0.90x to 1.10x), 400 clips per condition, made by `npm run robustness`. Feeds the weak-spot charts.

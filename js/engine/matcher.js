@@ -9,6 +9,16 @@
 import { lookup, songOf } from "./database.js";
 
 /**
+ * The most votes a wrong song got by chance, measured on one 5-second clip from each of
+ * the 200 songs, clean and with -20 to 0 dB of noise (1,000 clips).
+ */
+export const CHANCE_MAX = 5;
+
+/** A result counts as recognized if it beats chance and has at least twice the runner-up's votes. */
+export const isConfident = (best, second) =>
+  Boolean(best) && best.score > CHANCE_MAX && best.score >= 2 * (second?.score ?? 0);
+
+/**
  * @param {{hash: number, t: number}[]} query the clip's fingerprints
  * @returns {{song: number, score: number, offset: number, total: number, histogram: Map<number, number>}[]}
  *   best first. score: votes at the best offset (±1 frame, to allow for rounding);

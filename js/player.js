@@ -14,10 +14,10 @@ export function createPlayer() {
     buffer: null, // original audio
     analysis: null, // original spectrogram, stars, fingerprints
     samples: null, // original audio as the engine hears it (mono, CONFIG.sampleRate)
-    attacked: null, // {buffer, samples, analysis, comparison} once an attack is applied
+    attacked: null, // {buffer, samples, analysis, comparison, rate} once an attack is applied
     listen: "original", // which version plays: "original" or "attacked"
     playing: false,
-    time: 0,
+    time: 0, // seconds on the original song's timeline, even when the attacked audio is sped up
     error: null,
   };
   let source = null;
@@ -28,6 +28,8 @@ export function createPlayer() {
   const emit = (event) => listeners.forEach((fn) => fn(state, event));
   const current = () => (state.listen === "attacked" && state.attacked ? state.attacked.buffer : state.buffer);
   const duration = () => state.buffer?.duration ?? 0;
+  /** Speed of what's playing relative to the original: song time = buffer time * rate. */
+  const rate = () => (state.listen === "attacked" && state.attacked ? state.attacked.rate ?? 1 : 1);
 
   async function select(song) {
     pause();
@@ -67,15 +69,15 @@ export function createPlayer() {
     source = ctx.createBufferSource();
     source.buffer = current();
     source.connect(ctx.destination);
-    source.start(0, state.time);
-    startedAt = ctx.currentTime - state.time;
+    source.start(0, state.time / rate());
+    startedAt = ctx.currentTime - state.time / rate();
     state.playing = true;
     emit("play");
     frame = requestAnimationFrame(tick);
   }
 
   function tick() {
-    state.time = Math.min(audioContext().currentTime - startedAt, duration());
+    state.time = Math.min((audioContext().currentTime - startedAt) * rate(), duration());
     if (state.time >= duration()) {
       pause();
       state.time = duration();
@@ -86,7 +88,7 @@ export function createPlayer() {
 
   function pause() {
     if (!state.playing) return;
-    state.time = Math.min(audioContext().currentTime - startedAt, duration());
+    state.time = Math.min((audioContext().currentTime - startedAt) * rate(), duration());
     source.stop();
     source = null;
     state.playing = false;
@@ -101,7 +103,7 @@ export function createPlayer() {
     });
   }
 
-  /** @param {null | {buffer: AudioBuffer, samples: Float32Array, analysis: object, comparison: object}} attacked */
+  /** @param {null | {buffer: AudioBuffer, samples: Float32Array, analysis: object, comparison: object, rate: number}} attacked */
   function setAttacked(attacked) {
     restartIfPlaying(() => {
       state.attacked = attacked;

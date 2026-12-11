@@ -20,6 +20,7 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
     npm run evaluate                                    # test matching against noise and speed changes
     npm run rank                                        # rank songs by how reliably they're recognized
     npm run build:playable                              # mark the 12 playable songs, write audio/
+    npm run robustness                                  # measure noise vs. speed recognition (data/robustness.json)
 
 ## Layout
 
@@ -40,7 +41,7 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
 - [x] Views: spectrogram, star map (shared player, synced playhead, fade to stars, star neighborhoods)
 - [x] Views: attack it (hiss or crowded-bar noise, paint to erase; survived / lost / fake stars)
 - [x] Views: watch the match (live leaderboard, diagonal, and spike)
-- [ ] Views: weak spot
+- [x] Views: the weak spot (speed slider and challenge, star shift, one fingerprint before/after, noise vs. speed measured on 200 songs) and closing takeaway
 - [ ] Publish on GitHub Pages
 - [ ] PDF write-up
 

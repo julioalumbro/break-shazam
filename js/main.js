@@ -23,15 +23,24 @@ for (const { id, title, text, mount } of SECTIONS) {
   const heading = document.createElement("h2");
   heading.textContent = title;
 
-  const body = document.createElement("p");
-  body.textContent = text;
-
   const view = document.createElement("div");
   view.className = "view";
 
-  section.append(heading, body, view);
+  section.append(heading);
+  if (text) section.append(Object.assign(document.createElement("p"), { textContent: text }));
+  section.append(view);
   story.append(section);
   mount(view, { player, attacks, catalog, database });
+}
+
+// Credit every playable song, with its license, in the page footer.
+const credits = document.querySelector("#credits");
+for (const song of playable) {
+  const item = document.createElement("li");
+  const link = Object.assign(document.createElement("a"), { href: song.url, textContent: song.title });
+  const license = Object.assign(document.createElement("a"), { href: song.license_url, textContent: song.license });
+  item.append(link, ` by ${song.artist} (${song.genre}). License: `, license, ".");
+  credits.append(item);
 }
 
 player.select(playable[0]);

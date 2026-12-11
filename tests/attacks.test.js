@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareStars, createMask, eraseMasked, mixAtSnr, paintEllipse, rms, whiteNoise } from "../js/attacks.js";
+import { changeSpeed, compareStars, createMask, eraseMasked, mixAtSnr, paintEllipse, rms, toSongFrames, whiteNoise } from "../js/attacks.js";
 import { spectrogram } from "../js/engine/spectrogram.js";
 
 const SR = 44100;
@@ -72,4 +72,29 @@ test("compareStars sorts stars into survived, lost, and fake", () => {
   assert.deepEqual(survived, [clean[0]]);
   assert.deepEqual(lost, [clean[1], clean[2]]);
   assert.deepEqual(fake, [attacked[1], attacked[2]]);
+});
+
+test("speeding up raises pitch and shortens the audio", () => {
+  const x = tones([1000]);
+  const y = changeSpeed(x, 1.05);
+  assert.equal(y.length, Math.floor(x.length / 1.05));
+  assert.ok(levelAt(y, 1050) - levelAt(y, 1000) > 20, "the tone moved to 1050 Hz");
+  assert.deepEqual(changeSpeed(x, 1), x);
+});
+
+test("stars from sped-up audio move back onto the song's timeline", () => {
+  const spec = grid(30);
+  const [moved] = toSongFrames([{ t: 100, f: 40 }], spec, 1.1);
+  const seconds = (frame) => spec.startSeconds + frame * spec.secondsPerFrame;
+  assert.ok(Math.abs(seconds(moved.t) - seconds(100) * 1.1) <= spec.secondsPerFrame / 2);
+  assert.equal(moved.f, 40);
+});
+
+test("noise level can be measured against a reference", () => {
+  const music = tones([440]);
+  const quiet = music.map((v) => v / 10);
+  const noise = whiteNoise(1000, 2);
+  const mixed = mixAtSnr(quiet, noise, 0, music);
+  const added = mixed.map((v, i) => v - quiet[i]);
+  assert.ok(Math.abs(rms(added) - rms(music)) / rms(music) < 0.01);
 });

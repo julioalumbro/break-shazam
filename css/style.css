@@ -152,3 +152,31 @@ button.ghost:disabled { opacity: .4; cursor: default; }
 .bar.chance { fill: #a9b3d9; fill-opacity: .55; }
 .annotation { fill: var(--text); font: 12px system-ui, sans-serif; }
 .key-chance { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: #a9b3d9; opacity: .7; }
+
+/* The weak spot */
+.record { margin: 0 0 1rem; color: var(--muted); font-size: .95rem; }
+.match-grid.wide-first { grid-template-columns: 3fr minmax(15rem, 2fr); }
+.match-grid.even { grid-template-columns: 1fr 1fr; }
+@media (max-width: 760px) { .match-grid.wide-first, .match-grid.even { grid-template-columns: minmax(0, 1fr); } }
+h3 { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
+.orig { fill: none; stroke: var(--mark-star); stroke-width: 1.5; }
+.fast { fill: var(--mark-fake); stroke: var(--panel); stroke-width: 1; }
+.pair { stroke-width: 2; }
+.pair.orig { stroke: var(--mark-star); }
+.pair.fast { stroke: var(--mark-fake); }
+.key-orig { display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--mark-star); }
+.key-pair { display: inline-block; width: 16px; height: 2px; margin-left: 1rem; background: var(--mark-star); }
+.card { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.card th, .card td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); }
+.card thead th { color: var(--muted); font-weight: 600; }
+.card tbody th { color: var(--muted); font-weight: 400; }
+.card td.changed { color: var(--mark-fake); font-weight: 600; }
+.card caption { text-align: left; color: var(--muted); padding: .5rem 0 .25rem; }
+.curve { fill: none; stroke: #338ced; stroke-width: 2; }
+.point { fill: #338ced; stroke: var(--panel); stroke-width: 1.5; }
+.current { stroke: #fff; stroke-width: 1.5; }
+.numbers { margin-top: .75rem; color: var(--muted); }
+.numbers summary { cursor: pointer; }
+.numbers .card { width: auto; display: inline-table; margin-right: 2rem; vertical-align: top; }
+.takeaway ol { margin: 0 0 1rem; padding-left: 1.25rem; display: grid; gap: .5rem; }
+.takeaway p { margin: 0; }

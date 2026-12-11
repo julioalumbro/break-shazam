@@ -10,6 +10,7 @@
     "inspect": "node scripts/inspect-fingerprints.mjs",
     "evaluate": "node scripts/evaluate.mjs",
     "rank": "node scripts/rank-songs.mjs",
-    "build:playable": "node scripts/make-playable.mjs"
+    "build:playable": "node scripts/make-playable.mjs",
+    "robustness": "node scripts/robustness.mjs"
   }
 }

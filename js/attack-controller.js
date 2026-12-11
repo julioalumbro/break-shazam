@@ -1,17 +1,18 @@
 /**
  * Applies the reader's attacks to the current song and hands the result to the player.
  * Settings: noise kind ("hiss" or "crowd"), noise loudness (signal-to-noise ratio in dB,
- * or null for none), and an erase mask painted on the spectrogram.
+ * or null for none), an erase mask painted on the spectrogram, and playback speed.
+ * They apply in that order: erase (painted on the original), speed, then noise (the room).
  * Subscribe with attacks.on(fn) for (settings, status), status "idle", "working" or "crowd".
  */
 import { analyze } from "./engine/index.js";
-import { compareStars, createMask, eraseMasked, mixAtSnr, random, whiteNoise } from "./attacks.js";
+import { changeSpeed, compareStars, createMask, eraseMasked, mixAtSnr, random, toSongFrames, whiteNoise } from "./attacks.js";
 import { decodeSong, monoBuffer, toEngineRate, toMono } from "./audio.js";
 
 const DEBOUNCE_MS = 120;
 
 export function createAttacks(player, songs) {
-  const settings = { noise: "hiss", snrDb: null, mask: null };
+  const settings = { noise: "hiss", snrDb: null, mask: null, speed: 1 };
   const listeners = new Set();
   let status = "idle";
   let token = 0;
@@ -24,7 +25,7 @@ export function createAttacks(player, songs) {
     status = next;
     listeners.forEach((fn) => fn(settings, status));
   };
-  const isActive = () => settings.snrDb !== null || (settings.mask && settings.mask.count > 0);
+  const isActive = () => settings.snrDb !== null || settings.speed !== 1 || (settings.mask && settings.mask.count > 0);
 
   player.on((state, event) => {
     if (event === "loading") token++; // drop any result for the previous song
@@ -81,15 +82,17 @@ export function createAttacks(player, songs) {
     }
     emit("working");
     try {
-      let x = mono;
+      const rate = settings.speed;
+      let x = eraseMasked(mono, buffer.sampleRate, settings.mask);
+      x = changeSpeed(x, rate);
       if (settings.snrDb !== null) {
         let noise;
         if (settings.noise === "crowd") noise = await crowdFor(song, mono, buffer.sampleRate);
         else noise = hiss ??= whiteNoise(mono.length, 1);
         if (mine !== token) return;
-        x = mixAtSnr(x, noise, settings.snrDb);
+        // Noise is measured against the whole original song, so speed doesn't change its level.
+        x = mixAtSnr(x, noise, settings.snrDb, mono);
       }
-      x = eraseMasked(x, buffer.sampleRate, settings.mask);
       // Turn the volume down if the mix would clip; stars depend on relative loudness, not volume.
       let peak = 0;
       for (const v of x) peak = Math.max(peak, Math.abs(v));
@@ -99,11 +102,13 @@ export function createAttacks(player, songs) {
       const samples = await toEngineRate(attackedBuffer);
       if (mine !== token) return;
       const attackedAnalysis = analyze(samples);
+      const onSongTimeline = toSongFrames(attackedAnalysis.stars, attackedAnalysis.spec, rate);
       player.setAttacked({
         buffer: attackedBuffer,
         samples,
+        rate,
         analysis: attackedAnalysis,
-        comparison: compareStars(analysis.stars, attackedAnalysis.stars),
+        comparison: compareStars(analysis.stars, onSongTimeline),
       });
       player.setListen("attacked");
       emit("idle");
@@ -127,6 +132,11 @@ export function createAttacks(player, songs) {
       settings.noise = kind;
       emit();
       if (settings.snrDb !== null) schedule();
+    },
+    setSpeed(rate) {
+      settings.speed = rate;
+      emit();
+      schedule();
     },
     setSnr(snrDb) {
       settings.snrDb = snrDb;

@@ -31,12 +31,29 @@ export function rms(x) {
 /**
  * Mixes noise into a signal at a signal-to-noise ratio in dB: positive means the music is
  * louder, 0 means equally loud, negative means the noise is louder. Noise loops if shorter.
+ * The music's loudness is measured on `reference` (by default the signal itself).
  */
-export function mixAtSnr(signal, noise, snrDb) {
+export function mixAtSnr(signal, noise, snrDb, reference = signal) {
   const noiseRms = rms(noise);
-  const gain = noiseRms > 0 ? rms(signal) / (noiseRms * 10 ** (snrDb / 20)) : 0;
+  const gain = noiseRms > 0 ? rms(reference) / (noiseRms * 10 ** (snrDb / 20)) : 0;
   const out = new Float32Array(signal.length);
   for (let i = 0; i < signal.length; i++) out[i] = signal[i] + gain * noise[i % noise.length];
+  return out;
+}
+
+/**
+ * Plays audio faster by `rate` (1.03 = 3% faster), like a record spun faster: tempo and
+ * pitch rise together and the result is shorter. Linear interpolation between samples.
+ */
+export function changeSpeed(samples, rate) {
+  if (rate === 1) return Float32Array.from(samples);
+  const out = new Float32Array(Math.floor(samples.length / rate));
+  for (let i = 0; i < out.length; i++) {
+    const p = i * rate;
+    const j = Math.floor(p);
+    const next = samples[Math.min(j + 1, samples.length - 1)];
+    out[i] = samples[j] + (next - samples[j]) * (p - j);
+  }
   return out;
 }
 
@@ -132,7 +149,8 @@ export function eraseMasked(samples, sampleRate, mask) {
 
 /**
  * Compares a song's stars before and after an attack. A star survived if the attacked
- * version has a star within ±1 frame and ±1 bin of it.
+ * version has a star within ±1 frame and ±1 bin of it. Both lists must use the same
+ * timeline (see toSongFrames for sped-up audio).
  * @returns {{survived: object[], lost: object[], fake: object[]}}
  */
 export function compareStars(clean, attacked) {
@@ -163,4 +181,16 @@ export function compareStars(clean, attacked) {
   }
   const fake = attacked.filter((_, i) => !used[i]);
   return { survived, lost, fake };
+}
+
+/**
+ * Moves stars found in audio sped up by `rate` back onto the original song's timeline,
+ * so they can be drawn and compared against the original's stars. Pitch is left as found.
+ */
+export function toSongFrames(stars, spec, rate) {
+  if (rate === 1) return stars;
+  return stars.map((s) => {
+    const seconds = (spec.startSeconds + s.t * spec.secondsPerFrame) * rate;
+    return { ...s, t: Math.round((seconds - spec.startSeconds) / spec.secondsPerFrame) };
+  });
 }
