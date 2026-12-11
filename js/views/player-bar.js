@@ -1,7 +1,9 @@
 /** The sticky bar shared by every section: song picker, play button, time, and song credit. */
 import { formatTime } from "./chart.js";
+import { describeSnr } from "./attack.js";
+import { describeSpeed } from "./weak-spot.js";
 
-export function mountPlayerBar(bar, player, songs) {
+export function mountPlayerBar(bar, player, songs, attacks) {
   bar.className = "player-bar";
 
   const picker = document.createElement("select");
@@ -39,12 +41,31 @@ export function mountPlayerBar(bar, player, songs) {
   const credit = document.createElement("p");
   credit.className = "credit";
 
-  bar.append(button, picker, clock, listen, credit);
+  // Which attacks are on right now (state visibility), and one button to undo them all.
+  const state = document.createElement("p");
+  state.className = "attack-state";
+  state.setAttribute("aria-live", "polite");
+  const stateText = document.createElement("span");
+  const reset = Object.assign(document.createElement("button"), { type: "button", className: "ghost small", textContent: "Reset all" });
+  reset.addEventListener("click", () => attacks.resetAll());
+  state.append(stateText, reset);
+
+  bar.append(button, picker, clock, listen, credit, state);
+
+  attacks.on((settings) => {
+    const active = [];
+    if (settings.snrDb !== null) active.push(`${settings.noise === "crowd" ? "crowded bar" : "hiss"}: ${describeSnr(settings.snrDb).toLowerCase()}`);
+    if (settings.mask?.count) active.push(`erased ${((100 * settings.mask.count) / settings.mask.cells.length).toFixed(1)}% of the picture`);
+    if (settings.speed !== 1) active.push(`speed ${describeSpeed(settings.speed).toLowerCase()}`);
+    stateText.textContent = active.length ? `Attacks on: ${active.join(" · ")}` : "No attacks: this is the original song.";
+    state.classList.toggle("active", active.length > 0);
+    reset.hidden = active.length === 0;
+  });
 
   function renderCredit(song) {
     const songLink = Object.assign(document.createElement("a"), { href: song.url, textContent: song.title });
     const licenseLink = Object.assign(document.createElement("a"), { href: song.license_url, textContent: song.license });
-    credit.replaceChildren("Song: ", songLink, ` by ${song.artist}, via the Free Music Archive. License: `, licenseLink);
+    credit.replaceChildren(songLink, ` by ${song.artist} · `, licenseLink);
   }
 
   player.on((state, event) => {

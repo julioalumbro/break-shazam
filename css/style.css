@@ -49,7 +49,7 @@ a { color: var(--star); }
 .player-bar button.play { min-width: 5.5rem; background: var(--star); color: #ffffff; border-color: var(--star); font-weight: 600; cursor: pointer; }
 .player-bar button:disabled { opacity: .5; cursor: default; }
 .clock { font-variant-numeric: tabular-nums; color: var(--muted); }
-.credit { flex-basis: 100%; margin: 0; font-size: .85rem; color: var(--muted); }
+.credit { flex: 1 1 22rem; margin: 0; font-size: .85rem; color: var(--muted); }
 
 /* Views */
 .view { padding: 1rem; min-height: 0; transition: opacity .2s; }
@@ -94,6 +94,7 @@ a { color: var(--star); }
   .player-bar { padding: .5rem .75rem; gap: .4rem .6rem; }
   .player-bar select { flex: 1 1 100%; order: 1; }
   .player-bar .credit { order: 2; }
+  .player-bar .attack-state { order: 3; margin-left: 0; }
   .clock { font-size: .85rem; }
   .credit { font-size: .75rem; line-height: 1.35; }
   .view { padding: .6rem; }
@@ -186,3 +187,22 @@ h3 { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
 .numbers .card { width: auto; display: inline-table; margin-right: 2rem; vertical-align: top; }
 .takeaway ol { margin: 0 0 1rem; padding-left: 1.25rem; display: grid; gap: .5rem; }
 .takeaway p { margin: 0; }
+
+/* Pitch-axis switch (shared by every time-by-pitch chart) */
+.freq-toggle { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; }
+.freq-toggle .segmented button { font-size: .8rem; padding: .15rem .55rem; }
+
+/* Annotations: enclosure, connector, indicator, and text (the text style is .annotation) */
+.ann-enclosure { fill: none; stroke: var(--text); stroke-width: 1.25; }
+.ann-connector, .ann-indicator { stroke: var(--text); stroke-width: 1; }
+.ann-indicator { stroke-opacity: .55; }
+.ann-box { fill: rgba(0, 0, 0, .04); stroke-opacity: .6; }
+.annotations, .callout, .ann, .band { pointer-events: none; }
+
+/* Two-way linking: the hovered start time's bar */
+.bar.hovered { fill: var(--text); fill-opacity: 1; }
+
+/* Attack state in the player bar */
+.attack-state { flex: 0 1 auto; margin: 0 0 0 auto; display: flex; align-items: center; gap: .75rem; font-size: .85rem; color: var(--muted); }
+.attack-state.active { color: var(--text); }
+button.ghost.small { font-size: .8rem; padding: .1rem .55rem; }

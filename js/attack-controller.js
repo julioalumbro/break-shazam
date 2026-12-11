@@ -148,6 +148,14 @@ export function createAttacks(player, songs) {
       emit();
       schedule();
     },
+    /** Turns every attack off, back to the original song. */
+    resetAll() {
+      settings.snrDb = null;
+      settings.speed = 1;
+      if (player.state.analysis) settings.mask = createMask(player.state.analysis.spec);
+      emit();
+      apply();
+    },
     clearMask() {
       if (player.state.analysis) settings.mask = createMask(player.state.analysis.spec);
       emit();

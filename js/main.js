@@ -14,7 +14,7 @@ const attacks = createAttacks(player, playable);
 const story = document.querySelector("#story");
 const bar = document.createElement("div");
 story.before(bar);
-mountPlayerBar(bar, player, playable);
+mountPlayerBar(bar, player, playable, attacks);
 
 for (const { id, title, text, mount } of SECTIONS) {
   const section = document.createElement("section");

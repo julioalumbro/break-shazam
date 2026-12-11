@@ -7,10 +7,11 @@ import { CONFIG } from "../engine/config.js";
 import { paintEllipse } from "../attacks.js";
 import { binAt, binCenter, createChart, drawLayers, formatHz, frameAt, frameCenter, loudnessColor, spectrogramImage } from "./chart.js";
 import { RANGE_DB } from "./spectrogram.js";
+import { freqToggle, onFreqMode } from "../freq-scale.js";
 
 const SNR_STEPS = [null, 30, 20, 15, 10, 6, 3, 0, -3, -6, -10]; // slider positions; null = no noise
 
-function describeSnr(snr) {
+export function describeSnr(snr) {
   if (snr === null) return "No noise";
   if (snr === 0) return "Noise as loud as the music";
   return snr > 0 ? `Music ${snr} dB louder than the noise` : `Noise ${-snr} dB louder than the music`;
@@ -61,7 +62,8 @@ export function mountAttack(view, { player, attacks }) {
     element("span", { className: "key-star" }), "survived",
     element("span", { className: "key-lost" }), "lost",
     element("span", { className: "key-fake" }), "fake (created by the attack)",
-    element("span", { className: "key-erased" }), "erased");
+    element("span", { className: "key-erased" }), "erased",
+    freqToggle());
 
   const chartEl = element("div");
   view.append(noiseRow, eraseRow, legend, chartEl);
@@ -160,6 +162,7 @@ export function mountAttack(view, { player, attacks }) {
   });
   syncControls(attacks.settings, attacks.status);
   new ResizeObserver(render).observe(chartEl);
+  onFreqMode(render);
 
   // Painting: drag to erase. The brush is a circle on screen, so an ellipse of cells.
   let painting = false;
@@ -170,9 +173,12 @@ export function mountAttack(view, { player, attacks }) {
     const mask = attacks.settings.mask;
     if (!mask || !spec) return false;
     const pxPerFrame = Math.abs(chart.x(frameCenter(spec, 1)) - chart.x(frameCenter(spec, 0)));
-    const pxPerBin = Math.abs(chart.y(binCenter(spec, 0)) - chart.y(binCenter(spec, 1)));
-    return paintEllipse(mask, frameAt(spec, chart.x.invert(px)), binAt(spec, chart.y.invert(py)),
-      radius() / pxPerFrame, radius() / pxPerBin);
+    // The brush is a circle on screen. On a log axis one pixel spans more hertz near the top,
+    // so find the bins at its top and bottom edges rather than assuming a fixed bin height.
+    const topBin = chart.y.invert(py - radius()) / spec.hzPerBin;
+    const bottomBin = Math.max(0, chart.y.invert(py + radius()) / spec.hzPerBin);
+    return paintEllipse(mask, frameAt(spec, chart.x.invert(px)), (topBin + bottomBin) / 2,
+      radius() / pxPerFrame, Math.max(0.5, (topBin - bottomBin) / 2));
   }
 
   function paintStroke(px, py) {

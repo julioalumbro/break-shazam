@@ -11,6 +11,7 @@ import { lookup, songOf } from "../engine/database.js";
 import { packHash } from "../engine/fingerprints.js";
 import { CLIP_SECONDS, listen } from "../listen.js";
 import { binCenter, formatHz, formatTime, frameCenter } from "./chart.js";
+import { freqAxis, freqMode, freqScale, freqToggle, onFreqMode } from "../freq-scale.js";
 
 const SPEED_STEP = 0.005;
 const SPEED_RANGE = 0.1;
@@ -23,7 +24,7 @@ function element(tag, props = {}, ...children) {
   return el;
 }
 
-const describeSpeed = (rate) => {
+export const describeSpeed = (rate) => {
   if (Math.abs(rate - 1) < 1e-9) return "Normal speed (1.00×)";
   const pct = Math.abs(rate - 1) * 100;
   return `${rate.toFixed(3).replace(/0$/, "")}×: ${pct % 1 ? pct.toFixed(1) : pct.toFixed(0)}% ${rate > 1 ? "faster" : "slower"}`;
@@ -54,8 +55,10 @@ export function mountWeakSpot(view, { player, attacks, catalog, database }) {
     element("span", { className: "key-orig" }), "original stars",
     element("span", { className: "key-fake" }), "stars of the version playing",
     element("span", { className: "key-pair" }), "one fingerprint (a pair of stars)");
+  legend.append(freqToggle());
+  const caption = element("p", { className: "hint" });
   view.append(element("div", { className: "match-grid wide-first" },
-    element("div", {}, element("p", { className: "inspecting", textContent: "The 5 seconds the matcher is hearing" }), legend, starsEl),
+    element("div", {}, element("p", { className: "inspecting", textContent: "The 5 seconds the matcher is hearing" }), legend, starsEl, caption),
     element("div", {}, element("p", { className: "inspecting", textContent: "One fingerprint, before and after" }), card)));
 
   // Measured robustness: noise and speed, side by side on the same 0-100% scale.
@@ -130,7 +133,10 @@ export function mountWeakSpot(view, { player, attacks, catalog, database }) {
     if (!analysis || !heard) return;
     const t0 = heard.end - CLIP_SECONDS;
     const t1 = heard.end;
-    const { x, y, marks } = constellation.layout([t0, t1], [0, MAX_HZ], formatTime, (hz) => `${hz / 1000} kHz`);
+    const { x, y, marks } = constellation.layout([t0, t1], "freq", formatTime);
+    caption.textContent = freqMode() === "log"
+      ? "On a log pitch axis, speeding up multiplies every pitch by the same factor, so every star moves up by the same distance. Every fingerprint changes at once."
+      : "Switch the pitch axis to Log: speeding up multiplies every pitch, which a log axis turns into one equal shift for every star.";
     const spec = analysis.spec;
     const inWindow = (s) => s >= t0 && s <= t1;
     const original = analysis.stars.map((s) => ({ s: frameCenter(spec, s.t), hz: binCenter(spec, s.f) })).filter((p) => inWindow(p.s));
@@ -237,7 +243,7 @@ export function mountWeakSpot(view, { player, attacks, catalog, database }) {
     curve(speedChart, robustness.speed.map((d) => [d.rate, d.recognized]), {
       domain: [0.9, 1.1], format: (v) => `${v.toFixed(2)}×`, title: "Speed (1.00× = normal)",
       current: rate, label: (v) => describeSpeed(v),
-      note: { at: 1.01, text: "1% faster" },
+      band: { from: 0.99, to: 1.01, lines: ["Recognized only", "within about 1%", "of normal speed"] },
     });
   }
 
@@ -265,11 +271,12 @@ export function mountWeakSpot(view, { player, attacks, catalog, database }) {
     if (["song", "attack", "listen", "pause"].includes(event)) update(true);
   });
   new ResizeObserver(() => update(true)).observe(starsEl);
+  onFreqMode(() => update(true));
   verdict.textContent = "Loading…";
 }
 
 /** One line chart: a measured curve, with the reader's current setting marked. */
-function curve(chart, points, { domain, format, title, current, label, note }) {
+function curve(chart, points, { domain, format, title, current, label, note, band }) {
   const { x, y, marks, svg } = chart.layout(domain, [0, 100], format, (v) => `${v}%`, title);
   const line = d3.line().x((d) => x(d[0])).y((d) => y(d[1]));
   marks.selectAll("path.curve").data([points]).join("path").attr("class", "curve").attr("d", line);
@@ -279,7 +286,7 @@ function curve(chart, points, { domain, format, title, current, label, note }) {
   const c = Math.max(lo, Math.min(hi, current));
   marks.selectAll("line.current").data([c]).join("line").attr("class", "current")
     .attr("x1", (v) => x(v)).attr("x2", (v) => x(v)).attr("y1", y(0)).attr("y2", y(100));
-  const n = points.find((d) => Math.abs(d[0] - note.at) < 1e-9);
+  const n = note && points.find((d) => Math.abs(d[0] - note.at) < 1e-9);
   // Label the point on whichever side has room.
   const [left, right] = x.range();
   const roomRight = (d) => x(d[0]) < (left + right) / 2;
@@ -287,6 +294,23 @@ function curve(chart, points, { domain, format, title, current, label, note }) {
     .attr("x", (d) => x(d[0]) + (roomRight(d) ? 8 : -8)).attr("y", (d) => y(d[1]) - 8)
     .attr("text-anchor", (d) => (roomRight(d) ? "start" : "end"))
     .text((d) => `${note.text}: ${d[1]}%`);
+
+  // Optional enclosure annotation around a range of x, with a label beside it.
+  svg.selectAll("g.band").remove();
+  if (band) {
+    const g = svg.append("g").attr("class", "band");
+    const [b0, b1] = [x(band.from), x(band.to)];
+    g.append("rect").attr("class", "ann-enclosure").attr("x", b0 - 3).attr("y", y(100) - 4)
+      .attr("width", b1 - b0 + 6).attr("height", y(0) - y(100) + 8).attr("rx", 4);
+    // Short lines beside the box, on the right if they fit there, otherwise on the left.
+    const textWidth = Math.max(...band.lines.map((l) => l.length)) * 6.6; // ~6.6 px per 12px character
+    const side = right - b1 - 10 >= textWidth || right - b1 >= b0 - left ? "right" : "left";
+    const tx = side === "right" ? b1 + 10 : b0 - 10;
+    for (const [i, line] of band.lines.entries()) {
+      g.append("text").attr("class", "annotation").attr("x", tx).attr("y", y(70) + i * 14)
+        .attr("text-anchor", side === "right" ? "start" : "end").text(line);
+    }
+  }
 
   // Hover: snap to the nearest measured point.
   chart.hit.on("pointermove", (event) => {
@@ -312,17 +336,21 @@ function miniChart(container, height) {
   const tooltip = element("div", { className: "tooltip", hidden: true }, element("strong"), element("span"));
   container.append(tooltip);
   const x = d3.scaleLinear();
-  const y = d3.scaleLinear();
+  let y = d3.scaleLinear();
 
+  /** yDomain "freq" means the shared pitch axis (linear or log, whichever is selected). */
   function layout(xDomain, yDomain, xFormat, yFormat, title = "Time") {
     const width = container.clientWidth;
     svg.attr("width", width);
     x.domain(xDomain).range([margin.left, width - margin.right]);
-    y.domain(yDomain).range([height - margin.bottom, margin.top]);
+    const range = [height - margin.bottom, margin.top];
+    y = yDomain === "freq" ? freqScale(MAX_HZ, range) : d3.scaleLinear().domain(yDomain).range(range);
     gx.attr("transform", `translate(0,${height - margin.bottom})`)
       .call(d3.axisBottom(x).ticks(Math.max(3, width / 90)).tickFormat(xFormat).tickSizeOuter(0));
-    gy.attr("transform", `translate(${margin.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(yFormat).tickSizeOuter(0));
-    grid.selectAll("line").data(y.ticks(5)).join("line")
+    gy.attr("transform", `translate(${margin.left},0)`)
+      .call(yDomain === "freq" ? freqAxis(y) : d3.axisLeft(y).ticks(5).tickFormat(yFormat).tickSizeOuter(0));
+    const gridTicks = yDomain === "freq" ? (y.log ? [100, 1000] : [1000, 2000, 3000, 4000, 5000]) : y.ticks(5);
+    grid.selectAll("line").data(gridTicks).join("line")
       .attr("x1", margin.left).attr("x2", width - margin.right).attr("y1", (v) => y(v)).attr("y2", (v) => y(v));
     xt.attr("x", (margin.left + width - margin.right) / 2).attr("y", height - 6).text(title);
     for (const r of [hit, clipRect]) {

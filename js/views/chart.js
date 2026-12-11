@@ -3,6 +3,7 @@
  * an SVG layer on top for axes, marks, and the playhead, and one tooltip.
  */
 import * as d3 from "d3";
+import { axisTitle, freqAxis, freqScale } from "../freq-scale.js";
 
 export const MARGIN = { top: 12, right: 16, bottom: 44, left: 64 };
 
@@ -28,8 +29,9 @@ export function createChart(container, { height = 320, label }) {
   const gx = svg.append("g").attr("class", "axis");
   const gy = svg.append("g").attr("class", "axis");
   const xTitle = svg.append("text").attr("class", "axis-title").attr("text-anchor", "middle").text("Time");
-  const yTitle = svg.append("text").attr("class", "axis-title").attr("text-anchor", "middle").text("Pitch (frequency)");
+  const yTitle = svg.append("text").attr("class", "axis-title").attr("text-anchor", "middle");
   const marks = svg.append("g");
+  const annotations = svg.append("g").attr("class", "annotations");
   const playhead = svg.append("line").attr("class", "playhead");
   const hover = svg.append("g").attr("class", "hover").attr("visibility", "hidden");
   const hit = svg.append("rect").attr("class", "hit");
@@ -43,9 +45,12 @@ export function createChart(container, { height = 320, label }) {
   container.append(tooltip);
 
   const x = d3.scaleLinear();
-  const y = d3.scaleLinear();
+  const api = { canvas, svg, marks, annotations, hover, hit, x, y: d3.scaleLinear() };
 
-  /** Sizes everything to the container. Call before drawing, and again on resize. */
+  /**
+   * Sizes everything to the container and applies the shared pitch-axis setting (linear or
+   * log). Call before drawing, on resize, and when the pitch axis changes.
+   */
   function layout(duration, maxHz) {
     const width = container.clientWidth;
     const dpr = window.devicePixelRatio || 1;
@@ -56,14 +61,14 @@ export function createChart(container, { height = 320, label }) {
     svg.attr("width", width).attr("height", height);
 
     x.domain([0, duration]).range([MARGIN.left, width - MARGIN.right]);
-    y.domain([0, maxHz]).range([height - MARGIN.bottom, MARGIN.top]);
+    const y = (api.y = freqScale(maxHz, [height - MARGIN.bottom, MARGIN.top]));
 
     gx.attr("transform", `translate(0,${height - MARGIN.bottom})`)
       .call(d3.axisBottom(x).ticks(Math.max(2, width / 90)).tickFormat(formatTime).tickSizeOuter(0));
     gy.attr("transform", `translate(${MARGIN.left},0)`)
-      .call(d3.axisLeft(y).ticks(5).tickFormat((hz) => `${hz / 1000} kHz`).tickSizeOuter(0));
+      .call(freqAxis(y));
     xTitle.attr("x", (x.range()[0] + x.range()[1]) / 2).attr("y", height - 6);
-    yTitle.attr("transform", `translate(14,${(y.range()[0] + y.range()[1]) / 2}) rotate(-90)`);
+    yTitle.text(axisTitle()).attr("transform", `translate(14,${(y.range()[0] + y.range()[1]) / 2}) rotate(-90)`);
     hit.attr("x", x.range()[0]).attr("y", y.range()[1])
       .attr("width", x.range()[1] - x.range()[0]).attr("height", y.range()[0] - y.range()[1]);
     playhead.attr("y1", y.range()[1]).attr("y2", y.range()[0]);
@@ -85,7 +90,7 @@ export function createChart(container, { height = 320, label }) {
   }
   const hideTooltip = () => (tooltip.hidden = true);
 
-  return { canvas, svg, marks, hover, hit, x, y, layout, setPlayhead, showTooltip, hideTooltip };
+  return Object.assign(api, { layout, setPlayhead, showTooltip, hideTooltip });
 }
 
 /**
@@ -131,8 +136,6 @@ export function drawLayers(chart, spec, layers) {
   ctx.clearRect(0, 0, chart.canvas.width, chart.canvas.height);
   const [x0, x1] = chart.x.range();
   const [y1, y0] = chart.y.range();
-  const top = chart.y(binCenter(spec, spec.bins - 0.5));
-  const bottom = chart.y(binCenter(spec, -0.5));
   ctx.save();
   ctx.beginPath();
   ctx.rect(x0, y0, x1 - x0, y1 - y0);
@@ -143,7 +146,19 @@ export function drawLayers(chart, spec, layers) {
     const left = chart.x(frameCenter(spec, -0.5) * timeScale);
     const right = chart.x(frameCenter(spec, spec.frames - 0.5) * timeScale);
     ctx.globalAlpha = opacity;
-    ctx.drawImage(image, left, top, right - left, bottom - top);
+    if (!chart.y.log) {
+      const top = chart.y(binCenter(spec, spec.bins - 0.5));
+      const bottom = chart.y(binCenter(spec, -0.5));
+      ctx.drawImage(image, left, top, right - left, bottom - top);
+      continue;
+    }
+    // On a log axis each bin gets a different height, so draw the image one row (bin) at a time.
+    for (let b = 0; b < spec.bins; b++) {
+      const top = chart.y(binCenter(spec, b + 0.5));
+      const bottom = chart.y(binCenter(spec, b - 0.5));
+      if (bottom - top < 0.05) continue; // squeezed below the axis floor
+      ctx.drawImage(image, 0, spec.bins - 1 - b, spec.frames, 1, left, top, right - left, bottom - top + 0.5);
+    }
   }
   ctx.restore();
 }

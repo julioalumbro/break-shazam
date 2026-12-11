@@ -10,6 +10,7 @@ import * as d3 from "d3";
 import { CHANCE_MAX, CONFIG, isConfident, matchPairs } from "../engine/index.js";
 import { listen } from "../listen.js";
 import { formatTime } from "./chart.js";
+import { callout } from "./annotate.js";
 
 const CLIP_SECONDS = 5;
 const UPDATE_MS = 200; // how often to re-listen while playing
@@ -49,6 +50,10 @@ export function mountMatch(view, { player, catalog, database }) {
   const spike = createMiniChart(spikeEl, { height: 170, xTitle: "Where the clip starts in the song (votes per start time)", yTitle: "Votes" });
   const tooltip = element("div", { className: "tooltip", hidden: true }, element("strong"), element("span"));
   spikeEl.append(tooltip);
+  const dotTip = element("div", { className: "tooltip", hidden: true }, element("strong"), element("span"));
+  diagonalEl.append(dotTip);
+  let dotPoints = []; // the diagonal's dots in pixels, for hover
+  let dotDelaunay = null;
 
   let db = null;
   let results = [];
@@ -112,6 +117,7 @@ export function mountMatch(view, { player, catalog, database }) {
     // The data under the pointer just changed, so any hover readout is stale.
     hoverOffset = null;
     tooltip.hidden = true;
+    dotTip.hidden = true;
     renderBoard();
     renderDiagonal();
     renderSpike();
@@ -160,6 +166,20 @@ export function mountMatch(view, { player, catalog, database }) {
         const offset = p.song - p.clip;
         return `dot ${agrees(offset, r) ? "agree" : "chance"}${hoverOffset !== null && Math.abs(offset - hoverOffset) <= 0 ? " hovered" : ""}`;
       });
+    dotPoints = pairs.map((p) => ({ p, x: x(p.clip * SECONDS_PER_FRAME), y: y(p.song * SECONDS_PER_FRAME) }));
+    dotDelaunay = dotPoints.length ? d3.Delaunay.from(dotPoints, (d) => d.x, (d) => d.y) : null;
+
+    // Annotation: name the diagonal, so readers know what the line of dots means.
+    svg.selectAll("g.ann").remove();
+    if (r && r.score > CHANCE_MAX && hoverOffset === null) {
+      const at = Math.min(CLIP_SECONDS * 0.3, (clipFrames * SECONDS_PER_FRAME) / 2);
+      const bounds = { left: x.range()[0], right: x.range()[1], top: y.range()[1], bottom: y.range()[0] };
+      const group = svg.append("g").attr("class", "ann");
+      callout(group, {
+        x: x(at), y: y((r.offset * SECONDS_PER_FRAME) + at), circle: 6, bounds, maxChars: 26,
+        text: "These matches agree: the clip starts at one spot in the song",
+      });
+    }
   }
 
   function renderSpike() {
@@ -173,7 +193,7 @@ export function mountMatch(view, { player, catalog, database }) {
       .attr("y", (c) => y(c.votes))
       .attr("width", w)
       .attr("height", (c) => y(0) - y(c.votes))
-      .attr("class", (c) => `bar ${agrees(c.offset, r) ? "agree" : "chance"}`);
+      .attr("class", (c) => `bar ${agrees(c.offset, r) ? "agree" : "chance"}${c.offset === hoverOffset ? " hovered" : ""}`);
     const peak = r ? [{ offset: r.offset, votes: r.histogram.get(r.offset) ?? 0 }] : [];
     svg.selectAll("text.annotation").data(peak).join("text").attr("class", "annotation")
       .attr("x", (c) => x(c.offset * SECONDS_PER_FRAME) + 8)
@@ -195,6 +215,7 @@ export function mountMatch(view, { player, catalog, database }) {
       if (best === null || Math.abs(spike.x(best * SECONDS_PER_FRAME) - event.offsetX) > 8) return clearHover();
       hoverOffset = best;
       renderDiagonal();
+      renderSpike();
       const votes = r.histogram.get(best);
       tooltip.hidden = false;
       tooltip.firstChild.textContent = `${votes} vote${votes === 1 ? "" : "s"}`;
@@ -205,10 +226,32 @@ export function mountMatch(view, { player, catalog, database }) {
     })
     .on("pointerleave", clearHover);
 
+  // Hover a dot in the diagonal: highlight every dot with the same start time, and its bar in
+  // the spike (linking runs both ways between the two views).
+  diagonal.hit
+    .on("pointermove", (event) => {
+      const r = selectedResult();
+      if (!r || !dotDelaunay) return;
+      const d = dotPoints[dotDelaunay.find(event.offsetX, event.offsetY)];
+      if (Math.hypot(d.x - event.offsetX, d.y - event.offsetY) > 16) return clearHover();
+      hoverOffset = d.p.song - d.p.clip;
+      renderDiagonal();
+      renderSpike();
+      const votes = r.histogram.get(hoverOffset) ?? 0;
+      dotTip.hidden = false;
+      dotTip.firstChild.textContent = `This match says the clip starts at ${formatStart(hoverOffset * SECONDS_PER_FRAME)}`;
+      dotTip.lastChild.textContent = `${votes} match${votes === 1 ? "" : "es"} agree (highlighted here and in the bar below)`;
+      dotTip.style.left = `${Math.min(d.x + 12, diagonalEl.clientWidth - dotTip.offsetWidth - 4)}px`;
+      dotTip.style.top = `${Math.max(0, d.y - dotTip.offsetHeight - 10)}px`;
+    })
+    .on("pointerleave", clearHover);
+
   function clearHover() {
     hoverOffset = null;
     tooltip.hidden = true;
+    dotTip.hidden = true;
     renderDiagonal();
+    renderSpike();
   }
 
   player.on((state, event) => {
