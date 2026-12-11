@@ -1,5 +1,4 @@
 # Break Shazam
-
 An interactive explainer of how audio fingerprinting recognizes a song. Readers sabotage a clip and watch
 what the algorithm can and can't survive.
 
@@ -32,19 +31,6 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
 | `scripts/` | Preview server; `build_catalog.py` builds the song catalog |
 | `data/`, `audio/` | Song catalog, fingerprints, and playable clips |
 
-## Roadmap
-
-- [x] Skeleton
-- [x] Dataset: choose 200 songs, extract the clips
-- [x] Choose the 12 playable songs
-- [x] Engine: spectrogram, stars, fingerprints, matcher
-- [x] Views: spectrogram, star map (shared player, synced playhead, fade to stars, star neighborhoods)
-- [x] Views: attack it (hiss or crowded-bar noise, paint to erase; survived / lost / fake stars)
-- [x] Views: watch the match (live leaderboard, diagonal, and spike)
-- [x] Views: the weak spot (speed slider and challenge, star shift, one fingerprint before/after, noise vs. speed measured on 200 songs) and closing takeaway
-- [ ] Publish on GitHub Pages
-- [ ] PDF write-up
-
 ## Inspiration
 
 One of our teammates (Julio) was trying to Shazam a song in a restaurant and was wondering how his phone was able
@@ -55,5 +41,3 @@ to recognize the audio from a 10s frame.
 - Defferrard et al., [FMA: A Dataset for Music Analysis](https://github.com/mdeff/fma), ISMIR 2017
 - Avery Wang, "An Industrial-Strength Audio Search Algorithm", ISMIR 2003
 - [D3.js](https://d3js.org)
-
-Not affiliated with Shazam or Apple.
