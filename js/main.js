@@ -1,7 +1,16 @@
-/** Entry point: builds the story's sections and mounts each section's view. */
+/** Entry point: loads the catalog, builds the player bar and the story's sections. */
+import { createPlayer } from "./player.js";
 import { SECTIONS } from "./sections.js";
+import { mountPlayerBar } from "./views/player-bar.js";
+
+const catalog = await (await fetch("data/catalog.json")).json();
+const playable = catalog.filter((song) => song.playable);
+const player = createPlayer();
 
 const story = document.querySelector("#story");
+const bar = document.createElement("div");
+story.before(bar);
+mountPlayerBar(bar, player, playable);
 
 for (const { id, title, text, mount } of SECTIONS) {
   const section = document.createElement("section");
@@ -18,5 +27,7 @@ for (const { id, title, text, mount } of SECTIONS) {
 
   section.append(heading, body, view);
   story.append(section);
-  mount(view);
+  mount(view, { player, catalog });
 }
+
+player.select(playable[0]);

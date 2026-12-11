@@ -37,7 +37,8 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
 - [x] Dataset: choose 200 songs, extract the clips
 - [x] Choose the 12 playable songs
 - [x] Engine: spectrogram, stars, fingerprints, matcher
-- [ ] Views: spectrogram, star map, attacks, match race, weak spot
+- [x] Views: spectrogram, star map (shared player, synced playhead, fade to stars, star neighborhoods)
+- [ ] Views: attacks, match race, weak spot
 - [ ] Publish on GitHub Pages
 - [ ] PDF write-up
 

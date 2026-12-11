@@ -1,0 +1,119 @@
+/**
+ * Section 2, "Find the stars": the spectrogram fades away, leaving only the stars.
+ * Hovering a star shows the neighborhood it is the loudest point in.
+ */
+import * as d3 from "d3";
+import { CONFIG } from "../engine/config.js";
+import { createChart, drawSpectrogram, formatHz, loudnessColor, spectrogramImage } from "./chart.js";
+import { loudnessLegend, RANGE_DB } from "./spectrogram.js";
+
+const LIT_SECONDS = 0.12; // stars this close to the playhead light up
+
+export function mountStarmap(view, { player }) {
+  // Controls and headline number, in one row above the chart.
+  const controls = document.createElement("div");
+  controls.className = "controls";
+  const sliderLabel = document.createElement("label");
+  sliderLabel.className = "fade";
+  const slider = Object.assign(document.createElement("input"), { type: "range", min: 0, max: 100, value: 0 });
+  sliderLabel.append("Show everything", slider, "Only the stars");
+  const stat = document.createElement("p");
+  stat.className = "stat";
+  const statValue = document.createElement("strong");
+  const statLabel = document.createElement("span");
+  stat.append(statValue, statLabel);
+  controls.append(sliderLabel, stat);
+
+  const legend = loudnessLegend();
+  const starKey = document.createElement("span");
+  starKey.className = "key-star";
+  const boxKey = document.createElement("span");
+  boxKey.className = "key-box";
+  legend.append(starKey, "star", boxKey, "its neighborhood (hover a star)");
+
+  const chartEl = document.createElement("div");
+  view.append(controls, legend, chartEl);
+  const chart = createChart(chartEl, { height: 340, label: "Star map of the current song" });
+
+  const box = chart.hover.append("rect").attr("class", "neighborhood");
+  const ring = chart.hover.append("circle").attr("class", "star-ring").attr("r", 7);
+
+  let img = null;
+  let analysis = null;
+  let points = []; // stars in pixel space: {x, y, star}
+  let delaunay = null;
+  let circles = d3.select(null);
+
+  const fade = () => slider.value / 100;
+  const starTime = (star) => (star.t + 0.5) * analysis.spec.secondsPerFrame;
+  const starHz = (star) => (star.f + 0.5) * analysis.spec.hzPerBin;
+
+  function render() {
+    if (!analysis) return;
+    chart.layout(player.state.buffer.duration, CONFIG.sampleRate / 2);
+    drawSpectrogram(chart, img, analysis.spec, 1 - fade());
+    points = analysis.stars.map((star) => ({ x: chart.x(starTime(star)), y: chart.y(starHz(star)), star }));
+    delaunay = d3.Delaunay.from(points, (p) => p.x, (p) => p.y);
+    circles = chart.marks.selectAll("circle.star").data(points).join("circle")
+      .attr("class", "star").attr("cx", (p) => p.x).attr("cy", (p) => p.y);
+    lightStars(player.state.time);
+    chart.setPlayhead(player.state.time);
+  }
+
+  function lightStars(time) {
+    circles.attr("r", (p) => (Math.abs(starTime(p.star) - time) < LIT_SECONDS && player.state.playing ? 5 : 3));
+  }
+
+  slider.addEventListener("input", () => analysis && drawSpectrogram(chart, img, analysis.spec, 1 - fade()));
+
+  player.on((state, event) => {
+    view.classList.toggle("loading", event === "loading");
+    if (event === "song" && state.analysis) {
+      analysis = state.analysis;
+      img = spectrogramImage(analysis.spec, loudnessColor, RANGE_DB);
+      const cells = analysis.spec.frames * analysis.spec.bins;
+      const stars = analysis.stars.length;
+      statValue.textContent = `1 in ${Math.round(cells / stars).toLocaleString()}`;
+      statLabel.textContent = `points kept: ${cells.toLocaleString()} points became ${stars.toLocaleString()} stars`;
+      chartEl.querySelector("canvas").setAttribute("aria-label",
+        `Star map of ${state.song.title}: ${stars} stars kept from ${cells.toLocaleString()} spectrogram points`);
+      render();
+    }
+    if (event === "time" || event === "pause" || event === "play") {
+      chart.setPlayhead(state.time);
+      if (analysis) lightStars(state.time);
+    }
+  });
+  new ResizeObserver(render).observe(chartEl);
+
+  // Hover: the nearest star within 24 px, its neighborhood box, and a readout.
+  chart.hit
+    .on("pointermove", (event) => {
+      if (!delaunay || points.length === 0) return;
+      const [px, py] = [event.offsetX, event.offsetY];
+      const p = points[delaunay.find(px, py)];
+      if (Math.hypot(p.x - px, p.y - py) > 24) return hide();
+      const { spec } = analysis;
+      const { t, f } = p.star;
+      const R = CONFIG.freqRadius;
+      const T = CONFIG.timeRadius;
+      const left = chart.x(Math.max(0, t - T) * spec.secondsPerFrame);
+      const right = chart.x(Math.min(spec.frames, t + T + 1) * spec.secondsPerFrame);
+      const top = chart.y(Math.min(spec.bins, f + R + 1) * spec.hzPerBin);
+      const bottom = chart.y(Math.max(0, f - R) * spec.hzPerBin);
+      box.attr("x", left).attr("y", top).attr("width", right - left).attr("height", bottom - top);
+      ring.attr("cx", p.x).attr("cy", p.y);
+      chart.hover.attr("visibility", "visible");
+      const boxSeconds = ((2 * T + 1) * spec.secondsPerFrame).toFixed(1);
+      const boxHz = Math.round((2 * R + 1) * spec.hzPerBin);
+      chart.showTooltip(p.x, p.y, `${formatHz(starHz(p.star))} at ${starTime(p.star).toFixed(2)} s`,
+        `The loudest point in its ${boxSeconds} s × ${boxHz} Hz box (${Math.round(img.loudest - p.star.db)} dB below the song's loudest)`);
+    })
+    .on("pointerleave", hide)
+    .on("click", (event) => player.seek(chart.x.invert(event.offsetX)));
+
+  function hide() {
+    chart.hover.attr("visibility", "hidden");
+    chart.hideTooltip();
+  }
+}

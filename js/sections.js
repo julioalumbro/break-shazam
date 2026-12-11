@@ -1,18 +1,20 @@
-/** The story, in reading order. Swap each placeholder for its real view as it is built. */
+/** The story, in reading order. Each mount(view, context) builds one section's visualization. */
 import { placeholder } from "./views/placeholder.js";
+import { mountSpectrogram } from "./views/spectrogram.js";
+import { mountStarmap } from "./views/starmap.js";
 
 export const SECTIONS = [
   {
     id: "see",
     title: "See the sound",
-    text: "A spectrogram turns sound into a picture: time runs left to right, and pitch runs bottom to top.",
-    mount: placeholder("Spectrogram"),
+    text: "A spectrogram turns sound into a picture. Time runs left to right, pitch runs bottom to top, and brighter means louder. Every beat, note, and voice leaves a shape.",
+    mount: mountSpectrogram,
   },
   {
     id: "stars",
     title: "Find the stars",
-    text: "The algorithm throws away almost everything and keeps only the loudest points.",
-    mount: placeholder("Star map"),
+    text: "Comparing whole pictures would be slow and fragile, so the algorithm throws almost everything away. It keeps only the stars: points louder than everything around them. Drag the slider to fade out the rest.",
+    mount: mountStarmap,
   },
   {
     id: "attack",

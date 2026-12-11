@@ -22,3 +22,69 @@ section { margin-bottom: 4rem; }
 .placeholder { display: grid; place-items: center; color: var(--muted); padding: 1rem; text-align: center; }
 footer { border-top: 1px solid var(--line); color: var(--muted); }
 a { color: var(--star); }
+
+/* Player bar: one row above everything it controls */
+.player-bar {
+  position: sticky; top: 0; z-index: 10;
+  max-width: 60rem; margin: 0 auto; padding: .75rem 1.25rem;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
+  background: rgba(11, 16, 38, .94); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.player-bar select, .player-bar button {
+  font: inherit; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 6px; padding: .35rem .6rem;
+}
+.player-bar select { flex: 1 1 18rem; min-width: 0; }
+.player-bar button.play { min-width: 5.5rem; background: var(--star); color: var(--sky); border-color: var(--star); font-weight: 600; cursor: pointer; }
+.player-bar button:disabled { opacity: .5; cursor: default; }
+.clock { font-variant-numeric: tabular-nums; color: var(--muted); }
+.credit { flex-basis: 100%; margin: 0; font-size: .85rem; color: var(--muted); }
+
+/* Views */
+.view { padding: 1rem; min-height: 0; transition: opacity .2s; }
+.view.placeholder { min-height: 18rem; }
+.view.loading .chart { opacity: .5; }
+.hint { margin: .5rem 0 0; font-size: .9rem; color: var(--muted); }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 2rem; margin-bottom: .75rem; }
+.fade { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .9rem; }
+.fade input { width: 12rem; accent-color: var(--star); }
+.stat { margin: 0; display: flex; align-items: baseline; gap: .6rem; }
+.stat strong { font-size: 2rem; line-height: 1; color: var(--text); white-space: nowrap; }
+.stat span { color: var(--muted); font-size: .9rem; }
+
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .5rem; font-size: .85rem; color: var(--muted); }
+.ramp { display: inline-block; width: 8rem; height: .6rem; border-radius: 2px; border: 1px solid var(--line); }
+.key-star { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: var(--star); }
+.key-box { display: inline-block; width: 14px; height: 10px; margin-left: 1rem; border: 1px solid var(--text); }
+
+/* Charts: canvas heatmap with an SVG layer on top */
+.chart { position: relative; width: 100%; }
+.chart canvas, .chart svg.overlay { position: absolute; inset: 0; }
+.axis text { fill: var(--muted); font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.axis path, .axis line { stroke: var(--line); }
+.axis-title { fill: var(--muted); font: 12px system-ui, sans-serif; }
+.playhead { stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+.hit { fill: transparent; cursor: crosshair; }
+.hover { pointer-events: none; }
+.crosshair { stroke: #fff; stroke-opacity: .5; stroke-width: 1; }
+.star { fill: var(--star); stroke: var(--sky); stroke-width: 1.5; pointer-events: none; }
+.neighborhood { fill: rgba(255, 255, 255, .06); stroke: var(--text); stroke-width: 1; }
+.star-ring { fill: none; stroke: var(--text); stroke-width: 2; }
+.tooltip {
+  position: absolute; z-index: 2; pointer-events: none; max-width: 17rem;
+  padding: .45rem .6rem; border-radius: 6px; background: #0b1026; border: 1px solid var(--line);
+  font-size: .85rem; box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+}
+.tooltip strong { display: block; color: var(--text); }
+.tooltip span { color: var(--muted); }
+
+@media (max-width: 600px) {
+  .player-bar { padding: .5rem .75rem; gap: .4rem .6rem; }
+  .player-bar select { flex: 1 1 0; }
+  .clock { font-size: .85rem; }
+  .credit { font-size: .75rem; line-height: 1.35; }
+  .view { padding: .6rem; }
+  .fade input { width: 8rem; }
+}
