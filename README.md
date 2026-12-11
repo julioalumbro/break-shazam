@@ -18,6 +18,8 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
     npm run build:catalog -- PATH/TO/fma_metadata.zip   # choose songs, download clips
     npm run build:fingerprints                          # make data/fingerprints.bin
     npm run evaluate                                    # test matching against noise and speed changes
+    npm run rank                                        # rank songs by how reliably they're recognized
+    npm run build:playable                              # mark the 12 playable songs, write audio/
 
 ## Layout
 
@@ -33,7 +35,7 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
 
 - [x] Skeleton
 - [x] Dataset: choose 200 songs, extract the clips
-- [ ] Choose the 12 playable songs
+- [x] Choose the 12 playable songs
 - [x] Engine: spectrogram, stars, fingerprints, matcher
 - [ ] Views: spectrogram, star map, attacks, match race, weak spot
 - [ ] Publish on GitHub Pages

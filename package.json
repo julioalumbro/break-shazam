@@ -8,6 +8,8 @@
     "build:catalog": "python -I scripts/build_catalog.py",
     "build:fingerprints": "node scripts/build-fingerprints.mjs",
     "inspect": "node scripts/inspect-fingerprints.mjs",
-    "evaluate": "node scripts/evaluate.mjs"
+    "evaluate": "node scripts/evaluate.mjs",
+    "rank": "node scripts/rank-songs.mjs",
+    "build:playable": "node scripts/make-playable.mjs"
   }
 }

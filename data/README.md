@@ -9,7 +9,11 @@ Source: [FMA](https://github.com/mdeff/fma). Metadata is CC BY 4.0; each song ha
 - `fingerprints.bin`: 429,123 fingerprints for all 200 songs (2.6 MB), made by `npm run build:fingerprints`.
   Format: see `js/engine/database.js`. `npm run inspect` prints sample entries.
 
-Audio for the 12 playable songs goes in `../audio/`.
+- `song-ranking.csv`: how reliably each song is recognized under heavy noise, made by `npm run rank`.
+
+The 12 playable songs (`playable: true`) were picked by hand from the top of the ranking, one or two per
+genre, after listening to them. All 12 passed all 8 noise tests. `npm run build:playable` marks them
+and writes their audio to `../audio/` as 128 kbps MP3s (5.6 MB in all).
 
 Song rules: skip NoDerivatives licenses, because the project edits the audio; at most one song per artist
 in each genre; every clip must decode as a full 30 seconds (one short clip was replaced).

@@ -81,7 +81,7 @@
     "url": "http://freemusicarchive.org/music/Podington_Bear/Egress/04_Breezin",
     "license_url": "http://creativecommons.org/licenses/by-nc/3.0/",
     "seconds": 29.99,
-    "playable": false
+    "playable": true
   },
   {
     "id": 66636,
@@ -309,7 +309,7 @@
     "url": "http://freemusicarchive.org/music/Lucky_Dragons/Dream_Island_Laughing_Language/Mirror_Friends",
     "license_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
     "seconds": 29.99,
-    "playable": false
+    "playable": true
   },
   {
     "id": 26605,
@@ -392,7 +392,7 @@
     "license": "Attribution-Noncommercial-Share Alike 3.0 United States",
     "url": "http://freemusicarchive.org/music/MonosovSwirnoff_1871/Collected_Works_Of_Ilya_Monosov/Sea_Within",
     "license_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/us/",
-    "seconds": 30.0,
+    "seconds": 30,
     "playable": false
   },
   {
@@ -452,7 +452,7 @@
     "license": "Attribution-Noncommercial 3.0 United States",
     "url": "http://freemusicarchive.org/music/A_P_Vague/One_Million_Remixes/Black_Flack_and_the_Nightmare_Fighters_reunion_mix",
     "license_url": "http://creativecommons.org/licenses/by-nc/3.0/us/",
-    "seconds": 30.0,
+    "seconds": 30,
     "playable": false
   },
   {
@@ -885,7 +885,7 @@
     "url": "http://freemusicarchive.org/music/Finn_Anderson/Uncharted_Lands_EP/Finn_Anderson_-_Uncharted_Lands_EP_-_02_Hitchcock",
     "license_url": "http://creativecommons.org/licenses/by/4.0/",
     "seconds": 29.99,
-    "playable": false
+    "playable": true
   },
   {
     "id": 147295,
@@ -933,7 +933,7 @@
     "url": "http://freemusicarchive.org/music/Pre/Wood_Grain_Sessions/11_Lampionmp3",
     "license_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/us/",
     "seconds": 29.99,
-    "playable": false
+    "playable": true
   },
   {
     "id": 24427,
@@ -1029,7 +1029,7 @@
     "url": "http://freemusicarchive.org/music/Kellee_Maize/Owl_Time/02__Kellee_Maize__2012__Owl_TIme__FROSTWIRECOM_FROSTCLICKCOM__CREATIVE_COMMONS_1356",
     "license_url": "http://creativecommons.org/licenses/by/3.0/",
     "seconds": 30.01,
-    "playable": false
+    "playable": true
   },
   {
     "id": 89456,
@@ -1100,7 +1100,7 @@
     "license": "Attribution",
     "url": "http://freemusicarchive.org/music/Uncle_Milk/Route_9/2_On_two_hours_sleep1",
     "license_url": "http://creativecommons.org/licenses/by/4.0/",
-    "seconds": 30.0,
+    "seconds": 30,
     "playable": false
   },
   {
@@ -1184,7 +1184,7 @@
     "license": "Attribution",
     "url": "http://freemusicarchive.org/music/SK/none_given_1671/woke_up_feeling_blessed_1199",
     "license_url": "http://creativecommons.org/licenses/by/4.0/",
-    "seconds": 30.0,
+    "seconds": 30,
     "playable": false
   },
   {
@@ -1244,7 +1244,7 @@
     "license": "Attribution-ShareAlike 3.0 International",
     "url": "http://freemusicarchive.org/music/Jahzzar/Crime_Scene/T800",
     "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
-    "seconds": 30.0,
+    "seconds": 30,
     "playable": false
   },
   {
@@ -1365,7 +1365,7 @@
     "url": "http://freemusicarchive.org/music/Maxim_Kornyshev/Green_World/Maxim_Kornyshev_-_Green_World_-_02_Autumnal_Time",
     "license_url": "http://creativecommons.org/licenses/by-sa/4.0/",
     "seconds": 30.01,
-    "playable": false
+    "playable": true
   },
   {
     "id": 131837,
@@ -1376,7 +1376,7 @@
     "license": "Attribution",
     "url": "http://freemusicarchive.org/music/Fabian_Measures/Singles_Album/Sabae_Sunrise",
     "license_url": "http://creativecommons.org/licenses/by/4.0/",
-    "seconds": 30.0,
+    "seconds": 30,
     "playable": false
   },
   {
@@ -1605,7 +1605,7 @@
     "url": "http://freemusicarchive.org/music/Gamelan_Nyai_Saraswati/Performing_Music_of_Central_Java/gamelan_nyai_saraswati_-_02_-_ladrang_wilujeng",
     "license_url": "http://creativecommons.org/licenses/by-nc/3.0/us/",
     "seconds": 29.99,
-    "playable": false
+    "playable": true
   },
   {
     "id": 38784,
@@ -1664,8 +1664,8 @@
     "license": "Creative Commons Attribution",
     "url": "http://freemusicarchive.org/music/Kevin_MacLeod/Global_Sampler/Quasi_Motion",
     "license_url": "http://creativecommons.org/licenses/by/3.0/",
-    "seconds": 30.0,
-    "playable": false
+    "seconds": 30,
+    "playable": true
   },
   {
     "id": 54465,
@@ -1869,7 +1869,7 @@
     "url": "http://freemusicarchive.org/music/Ergo_Phizmiz/Live_in_Warsaw/06_Monkeystage",
     "license_url": "http://creativecommons.org/licenses/by/3.0/us/",
     "seconds": 30.01,
-    "playable": false
+    "playable": true
   },
   {
     "id": 39660,
@@ -2072,7 +2072,7 @@
     "license": "Attribution-Noncommercial-Share Alike 3.0 United States",
     "url": "http://freemusicarchive.org/music/Gardenella/self_titled_cassette/Squirrels",
     "license_url": "http://creativecommons.org/licenses/by-nc-sa/3.0/us/",
-    "seconds": 30.0,
+    "seconds": 30,
     "playable": false
   },
   {
@@ -2097,7 +2097,7 @@
     "url": "http://freemusicarchive.org/music/Maxwell_Powers/Saturday/01_-_Saturday_1412",
     "license_url": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
     "seconds": 29.99,
-    "playable": false
+    "playable": true
   },
   {
     "id": 3624,
@@ -2289,7 +2289,7 @@
     "url": "http://freemusicarchive.org/music/Scott_Holmes/We_Used_To_Paint_Stars_In_The_Sky/5_Levels_Of_Greatness",
     "license_url": "http://creativecommons.org/licenses/by/4.0/",
     "seconds": 29.99,
-    "playable": false
+    "playable": true
   },
   {
     "id": 126300,
@@ -2325,7 +2325,7 @@
     "url": "http://freemusicarchive.org/music/Droopies/Droopies/Droopies_-_Droopies_-_16_High_Hopes",
     "license_url": "http://creativecommons.org/licenses/by/4.0/",
     "seconds": 29.99,
-    "playable": false
+    "playable": true
   },
   {
     "id": 129094,
