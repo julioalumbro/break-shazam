@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Break Shazam</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "d3": "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm" } }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Break Shazam</h1>
+    <p>Your phone can name a song from a few seconds of audio in a noisy bar. Can you stop it?</p>
+  </header>
+  <main id="story"></main>
+  <footer>
+    <h2>Sources</h2>
+    <ul>
+      <li>Music and metadata: <a href="https://github.com/mdeff/fma">FMA: A Dataset for Music Analysis</a>
+        (Defferrard et al., ISMIR 2017). Songs belong to their artists; per-song credits will be listed here.</li>
+      <li>Algorithm: Avery Wang, &ldquo;An Industrial-Strength Audio Search Algorithm&rdquo; (ISMIR 2003).</li>
+    </ul>
+    <p>A student project, not affiliated with Shazam or Apple.</p>
+  </footer>
+</body>
+</html>

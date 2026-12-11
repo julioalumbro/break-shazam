@@ -1,0 +1,48 @@
+# Break Shazam
+
+An interactive explainer of how audio fingerprinting recognizes a song. Readers sabotage a clip and watch
+what the algorithm can and can't survive.
+
+**Team:** _to be added_
+**Live demo:** _to be added_
+
+## Run it
+
+Needs [Node.js](https://nodejs.org). Nothing to install.
+
+    npm start    # then open http://localhost:8000
+    npm test
+
+Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed to run the site):
+
+    npm run build:catalog -- PATH/TO/fma_metadata.zip   # choose songs, download clips
+    npm run build:fingerprints                          # make data/fingerprints.bin
+    npm run evaluate                                    # test matching against noise and speed changes
+
+## Layout
+
+| Path | What's there |
+|---|---|
+| `js/sections.js` | The story's sections, in order |
+| `js/views/` | Interactive visualizations (D3) |
+| `js/engine/` | Fingerprinting code shared by the site and the data scripts |
+| `scripts/` | Preview server; `build_catalog.py` builds the song catalog |
+| `data/`, `audio/` | Song catalog, fingerprints, and playable clips |
+
+## Roadmap
+
+- [x] Skeleton
+- [x] Dataset: choose 200 songs, extract the clips
+- [ ] Choose the 12 playable songs
+- [x] Engine: spectrogram, stars, fingerprints, matcher
+- [ ] Views: spectrogram, star map, attacks, match race, weak spot
+- [ ] Publish on GitHub Pages
+- [ ] PDF write-up
+
+## Acknowledgements
+
+- Defferrard et al., [FMA: A Dataset for Music Analysis](https://github.com/mdeff/fma), ISMIR 2017
+- Avery Wang, "An Industrial-Strength Audio Search Algorithm", ISMIR 2003
+- [D3.js](https://d3js.org)
+
+Not affiliated with Shazam or Apple.

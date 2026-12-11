@@ -1,0 +1,13 @@
+{
+  "name": "break-shazam",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "build:catalog": "python -I scripts/build_catalog.py",
+    "build:fingerprints": "node scripts/build-fingerprints.mjs",
+    "inspect": "node scripts/inspect-fingerprints.mjs",
+    "evaluate": "node scripts/evaluate.mjs"
+  }
+}

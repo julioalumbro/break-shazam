@@ -1,0 +1,3 @@
+node_modules/
+# Large FMA downloads: never commit these
+data/raw/
