@@ -3,7 +3,7 @@
 An interactive explainer of how audio fingerprinting recognizes a song. Readers sabotage a clip and watch
 what the algorithm can and can't survive.
 
-**Team:** Benjamin Li, Matthew Chin, Julio Gabriel Alumbro (Canvas Group 31)
+**Team:** Benjamin Li, Matthew Chin, Julio Gabriel Alumbro (Group 31)
 **Live demo:** _to be added_
 
 ## Run it

@@ -92,7 +92,7 @@ pct = lambda v: f"{v:g}%"
 P("Break Shazam", title)
 P("An interactive explainer of how audio fingerprinting recognizes a song, and how to fool it", subtitle)
 story.append(table([
-    ["Team", todo(TEAM), "Canvas group", todo(GROUP)],
+    ["Team", todo(TEAM), "Group", todo(GROUP)],
     ["Live demo", todo(DEMO_URL), "Code repository", todo(REPO_URL)],
 ], [0.8 * inch, 2.9 * inch, 1.0 * inch, 2.3 * inch], header=False))
 
