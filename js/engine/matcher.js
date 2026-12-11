@@ -41,3 +41,17 @@ export function match(db, query, { top = 5 } = {}) {
   }
   return [...bySong.values()].sort((a, b) => b.score - a.score).slice(0, top);
 }
+
+/**
+ * Every matching (clip frame, song frame) pair for one song, for drawing the diagonal:
+ * pairs from the right spot in the right song share one offset, so they line up.
+ * @returns {{clip: number, song: number}[]}
+ */
+export function matchPairs(db, query, song) {
+  const pairs = [];
+  for (const { hash, t } of query) {
+    const [start, end] = lookup(db, hash);
+    for (let i = start; i < end; i++) if (songOf(db, i) === song) pairs.push({ clip: t, song: db.times[i] });
+  }
+  return pairs;
+}

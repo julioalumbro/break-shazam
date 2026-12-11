@@ -13,7 +13,8 @@ export function createPlayer() {
     song: null,
     buffer: null, // original audio
     analysis: null, // original spectrogram, stars, fingerprints
-    attacked: null, // {buffer, analysis, comparison} once an attack is applied
+    samples: null, // original audio as the engine hears it (mono, CONFIG.sampleRate)
+    attacked: null, // {buffer, samples, analysis, comparison} once an attack is applied
     listen: "original", // which version plays: "original" or "attacked"
     playing: false,
     time: 0,
@@ -39,6 +40,7 @@ export function createPlayer() {
       const { buffer, samples } = await loadAudio(song.id);
       if (mine !== request) return; // the reader picked another song meanwhile
       state.buffer = buffer;
+      state.samples = samples;
       state.analysis = analyze(samples);
       state.time = 0;
       emit("song");
@@ -99,7 +101,7 @@ export function createPlayer() {
     });
   }
 
-  /** @param {null | {buffer: AudioBuffer, analysis: object, comparison: object}} attacked */
+  /** @param {null | {buffer: AudioBuffer, samples: Float32Array, analysis: object, comparison: object}} attacked */
   function setAttacked(attacked) {
     restartIfPlaying(() => {
       state.attacked = attacked;

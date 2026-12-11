@@ -101,6 +101,7 @@ export function createAttacks(player, songs) {
       const attackedAnalysis = analyze(samples);
       player.setAttacked({
         buffer: attackedBuffer,
+        samples,
         analysis: attackedAnalysis,
         comparison: compareStars(analysis.stars, attackedAnalysis.stars),
       });

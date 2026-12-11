@@ -6,7 +6,7 @@ import { spectrogram } from "../js/engine/spectrogram.js";
 import { findStars } from "../js/engine/stars.js";
 import { makeFingerprints, packHash, unpackHash } from "../js/engine/fingerprints.js";
 import { decodeDatabase, encodeDatabase, lookup } from "../js/engine/database.js";
-import { match } from "../js/engine/matcher.js";
+import { match, matchPairs } from "../js/engine/matcher.js";
 import { analyze } from "../js/engine/index.js";
 
 const SR = CONFIG.sampleRate;
@@ -113,4 +113,17 @@ test("matcher finds the right song and where the clip starts", () => {
   assert.equal(best.song, 2);
   assert.ok(Math.abs(best.offset - start / CONFIG.hopSize) <= 1);
   assert.ok(!second || best.score > 3 * second.score);
+});
+
+test("matched pairs for the right song line up on one offset", () => {
+  const songs = [5, 6].map((seed) => fakeSong(seed));
+  const db = decodeDatabase(encodeDatabase(songs.map((s) => analyze(s).prints)));
+  const start = 2 * SR;
+  const query = analyze(songs[1].slice(start, start + 4 * SR)).prints;
+  const [best] = match(db, query);
+  const pairs = matchPairs(db, query, best.song);
+  const onDiagonal = pairs.filter((p) => Math.abs(p.song - p.clip - best.offset) <= 1).length;
+  assert.equal(best.song, 1);
+  assert.ok(onDiagonal >= best.score && onDiagonal / pairs.length > 0.8);
+  assert.deepEqual(matchPairs(db, [], 1), []);
 });

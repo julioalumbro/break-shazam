@@ -39,7 +39,8 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
 - [x] Engine: spectrogram, stars, fingerprints, matcher
 - [x] Views: spectrogram, star map (shared player, synced playhead, fade to stars, star neighborhoods)
 - [x] Views: attack it (hiss or crowded-bar noise, paint to erase; survived / lost / fake stars)
-- [ ] Views: match race, weak spot
+- [x] Views: watch the match (live leaderboard, diagonal, and spike)
+- [ ] Views: weak spot
 - [ ] Publish on GitHub Pages
 - [ ] PDF write-up
 

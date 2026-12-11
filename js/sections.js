@@ -3,6 +3,7 @@ import { placeholder } from "./views/placeholder.js";
 import { mountSpectrogram } from "./views/spectrogram.js";
 import { mountStarmap } from "./views/starmap.js";
 import { mountAttack } from "./views/attack.js";
+import { mountMatch } from "./views/match.js";
 
 export const SECTIONS = [
   {
@@ -26,8 +27,8 @@ export const SECTIONS = [
   {
     id: "match",
     title: "Watch the match",
-    text: "When the stars line up with a song in the catalog, its score spikes.",
-    mount: placeholder("Match race"),
+    text: "Each fingerprint in the clip looks up every song that shares it. Most of those matches are coincidences. But for the right song, the matches agree on where the clip sits in the song, so they line up on a diagonal and pile into one tall spike. Attack the song above and watch how many votes it takes to stay on top.",
+    mount: mountMatch,
   },
   {
     id: "twist",

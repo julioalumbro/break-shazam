@@ -86,7 +86,8 @@ a { color: var(--star); }
 
 @media (max-width: 600px) {
   .player-bar { padding: .5rem .75rem; gap: .4rem .6rem; }
-  .player-bar select { flex: 1 1 0; }
+  .player-bar select { flex: 1 1 100%; order: 1; }
+  .player-bar .credit { order: 2; }
   .clock { font-size: .85rem; }
   .credit { font-size: .75rem; line-height: 1.35; }
   .view { padding: .6rem; }
@@ -114,3 +115,40 @@ button.ghost:disabled { opacity: .4; cursor: default; }
 .key-lost { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; border: 1.5px solid var(--mark-lost); }
 .key-fake { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: var(--mark-fake); }
 .key-erased { display: inline-block; width: 14px; height: 10px; margin-left: 1rem; background: rgba(255, 255, 255, .35); }
+
+/* Watch the match */
+.verdict { margin: 0 0 .25rem; font-size: 1.15rem; }
+.verdict .right { color: #53c556; }
+.verdict .wrong { color: var(--mark-fake); }
+.match-grid { display: grid; grid-template-columns: minmax(15rem, 2fr) 3fr; gap: 1.5rem; margin-top: .75rem; }
+@media (max-width: 760px) { .match-grid { grid-template-columns: minmax(0, 1fr); } }
+.match-grid > * { min-width: 0; }
+.leaderboard { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.leaderboard .row {
+  width: 100%; display: grid; grid-template-columns: 1.25rem 1fr auto; align-items: center; gap: .6rem;
+  font: inherit; text-align: left; color: var(--text); background: transparent;
+  border: 1px solid transparent; border-radius: 6px; padding: .4rem .5rem; cursor: pointer;
+}
+.leaderboard .row:hover { background: rgba(255, 255, 255, .04); }
+.leaderboard .row[aria-pressed="true"] { border-color: var(--line); background: rgba(255, 255, 255, .06); }
+.leaderboard .rank { color: var(--muted); font-variant-numeric: tabular-nums; }
+.leaderboard .name { display: grid; gap: .1rem; min-width: 0; }
+.leaderboard .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaderboard .artist { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.leaderboard .track { height: 6px; }
+.leaderboard .bar { display: block; height: 6px; border-radius: 0 3px 3px 0; background: #a9b3d9; opacity: .6; }
+.leaderboard .is-playing .bar { background: var(--mark-star); opacity: 1; }
+.leaderboard .score { font-variant-numeric: tabular-nums; font-weight: 600; }
+.leaderboard .empty { color: var(--muted); }
+.inspecting { margin: 0 0 .25rem; font-size: .9rem; }
+.mini-chart { position: relative; width: 100%; }
+.mini-chart svg { position: absolute; top: 0; left: 0; } /* absolute, so a stale width can't hold the layout open */
+.grid line { stroke: var(--line); stroke-opacity: .5; }
+.dot.agree { fill: var(--mark-star); stroke: var(--panel); stroke-width: 1; }
+.dot.chance { fill: #a9b3d9; fill-opacity: .55; }
+.dot.hovered { fill: #fff; fill-opacity: 1; }
+.diagonal { stroke: var(--mark-star); stroke-opacity: .45; stroke-width: 1.5; }
+.bar.agree { fill: var(--mark-star); }
+.bar.chance { fill: #a9b3d9; fill-opacity: .55; }
+.annotation { fill: var(--text); font: 12px system-ui, sans-serif; }
+.key-chance { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: #a9b3d9; opacity: .7; }

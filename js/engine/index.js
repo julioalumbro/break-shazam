@@ -6,7 +6,7 @@ import { makeFingerprints } from "./fingerprints.js";
 
 export { CONFIG } from "./config.js";
 export { decodeDatabase, encodeDatabase } from "./database.js";
-export { match } from "./matcher.js";
+export { match, matchPairs } from "./matcher.js";
 export { unpackHash } from "./fingerprints.js";
 
 /** @param {Float32Array} samples mono audio at CONFIG.sampleRate */
