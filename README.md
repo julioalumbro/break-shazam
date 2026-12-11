@@ -45,6 +45,11 @@ Rebuilding the data (needs Python and [ffmpeg](https://ffmpeg.org); not needed t
 - [ ] Publish on GitHub Pages
 - [ ] PDF write-up
 
+## Inspiration
+
+One of our teammates (Julio) was trying to Shazam a song in a restaurant and was wondering how his phone was able
+to recognize the audio from a 10s frame.
+
 ## Acknowledgements
 
 - Defferrard et al., [FMA: A Dataset for Music Analysis](https://github.com/mdeff/fma), ISMIR 2017
