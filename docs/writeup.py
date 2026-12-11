@@ -21,7 +21,7 @@ TEAM = "Benjamin Li, Matthew Chin, Julio Gabriel Alumbro"
 GROUP = "31"
 DEMO_URL = "https://julioalumbro.github.io/break-shazam/"
 REPO_URL = "https://github.com/julioalumbro/break-shazam"
-INSPIRATION = "[Example visualizations that inspired this project]"
+INSPIRATION = "Avery Wang's 2003 Shazam paper and explorable explorations by Bret Victor"
 # ---------------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,10 +35,11 @@ fingerprint_count = (fingerprint_bytes - 32) // 6
 audio_mb = sum(p.stat().st_size for p in (ROOT / "audio").glob("*.mp3")) / 1e6
 
 # Arial covers the symbols we use (x, en dash, plus-minus); the built-in Helvetica doesn't.
-FONTS = Path("C:/Windows/Fonts")
-pdfmetrics.registerFont(TTFont("Body", str(FONTS / "arial.ttf")))
-pdfmetrics.registerFont(TTFont("Body-Bold", str(FONTS / "arialbd.ttf")))
-pdfmetrics.registerFont(TTFont("Body-Italic", str(FONTS / "ariali.ttf")))
+FONTS = next(d for d in (Path("C:/Windows/Fonts"), Path("/System/Library/Fonts/Supplemental")) if d.exists())
+FILES = {"Body": ("arial.ttf", "Arial.ttf"), "Body-Bold": ("arialbd.ttf", "Arial Bold.ttf"),
+         "Body-Italic": ("ariali.ttf", "Arial Italic.ttf")}
+for name, candidates in FILES.items():
+    pdfmetrics.registerFont(TTFont(name, str(next(FONTS / c for c in candidates if (FONTS / c).exists()))))
 pdfmetrics.registerFontFamily("Body", normal="Body", bold="Body-Bold", italic="Body-Italic", boldItalic="Body-Bold")
 
 INK = colors.HexColor("#191919")
