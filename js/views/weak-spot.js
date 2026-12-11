@@ -64,7 +64,7 @@ export function mountWeakSpot(view, { player, attacks, catalog, database }) {
   const numbers = element("details", { className: "numbers" }, element("summary", { textContent: "Show the numbers" }));
   view.append(
     element("h3", { textContent: "Measured on all 200 songs" }),
-    element("p", { className: "hint", textContent: "Share of 5-second clips recognized (400 clips per point: 2 from each song). The white line marks your current setting." }),
+    element("p", { className: "hint", textContent: "Share of 5-second clips recognized (400 clips per point: 2 from each song). The black line marks your current setting." }),
     element("div", { className: "match-grid even" }, noiseEl, speedEl),
     numbers);
 
@@ -151,8 +151,10 @@ export function mountWeakSpot(view, { player, attacks, catalog, database }) {
 
   /**
    * One fingerprint from the clip being heard, and where its two stars land when the song is
-   * sped up. Prefers a pair that shows the change clearly: both stars above 1 kHz (pitch moves
-   * in proportion to frequency) and at least 20 frames apart (so the gap visibly shrinks).
+   * sped up. Only pairs whose fingerprint is in the database for this song qualify (the browser
+   * decodes audio slightly differently from the Node build, so a few aren't). Among those it
+   * prefers pairs that show the change clearly: both stars above 1 kHz (pitch moves in
+   * proportion to frequency) and at least 20 frames apart (so the gap visibly shrinks).
    */
   function chosenPair() {
     const { analysis } = player.state;
@@ -162,7 +164,7 @@ export function mountWeakSpot(view, { player, attacks, catalog, database }) {
     const stars = analysis.stars;
     const inClip = analysis.prints.filter((p) => {
       const s = frameCenter(spec, stars[p.anchor].t);
-      return s >= t0 + 0.5 && frameCenter(spec, stars[p.target].t) <= heard.end - 0.5;
+      return s >= t0 + 0.5 && frameCenter(spec, stars[p.target].t) <= heard.end - 0.5 && countInSong(p.hash) > 0;
     });
     const high = (p) => Math.min(stars[p.anchor].f, stars[p.target].f) * spec.hzPerBin > 1000;
     const wide = (p) => stars[p.target].t - stars[p.anchor].t >= 20;
@@ -188,16 +190,20 @@ export function mountWeakSpot(view, { player, attacks, catalog, database }) {
     };
   }
 
+  /** How many times a fingerprint appears in the database for the song that's playing. */
+  function countInSong(hash) {
+    if (!db) return 0;
+    const song = playingIndex();
+    const [start, end] = lookup(db, hash);
+    let n = 0;
+    for (let i = start; i < end; i++) if (songOf(db, i) === song) n++;
+    return n;
+  }
+
   function renderCard() {
     const pair = chosenPair();
     if (!pair || !db) return card.replaceChildren();
-    const song = playingIndex();
-    const inSong = (hash) => {
-      const [start, end] = lookup(db, hash);
-      let n = 0;
-      for (let i = start; i < end; i++) if (songOf(db, i) === song) n++;
-      return n;
-    };
+    const inSong = countInSong;
     const gap = (frames) => `${(frames * analysisSpf()).toFixed(3)} s`;
     const rows = [
       ["Anchor pitch", formatHz(pair.before.a.hz), formatHz(pair.after.a.hz)],

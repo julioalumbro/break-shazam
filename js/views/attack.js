@@ -84,7 +84,8 @@ export function mountAttack(view, { player, attacks }) {
       for (let b = 0; b < mask.bins; b++) {
         if (!mask.cells[f * mask.bins + b]) continue;
         const p = ((mask.bins - 1 - b) * mask.frames + f) * 4;
-        data.data[p] = data.data[p + 1] = data.data[p + 2] = data.data[p + 3] = 255;
+        data.data[p] = data.data[p + 1] = data.data[p + 2] = 25; // dark gray, shown translucent
+        data.data[p + 3] = 255;
       }
     }
     maskImage ??= document.createElement("canvas");

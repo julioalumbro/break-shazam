@@ -4,7 +4,7 @@ An interactive explainer of how audio fingerprinting recognizes a song. Readers 
 what the algorithm can and can't survive.
 
 **Team:** Benjamin Li, Matthew Chin, Julio Gabriel Alumbro (Group 31)
-**Live demo:** _to be added_
+**Live demo:** https://julioalumbro.github.io/break-shazam/
 
 ## Run it
 

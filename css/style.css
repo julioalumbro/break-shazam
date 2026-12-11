@@ -1,14 +1,18 @@
 :root {
-  --sky: #0b1026;
-  --panel: #141b3a;
-  --line: #34406f;
-  --text: #eef1ff;
-  --muted: #a9b3d9;
-  --star: #ffd97a; /* UI accent: buttons, links, sliders */
-  /* Star marks: validated for color-blind separation on the panel (dataviz validator, all pairs) */
-  --mark-star: #d28e05;
-  --mark-lost: #9887ef;
-  --mark-fake: #e24d8b;
+  --sky: #ffffff; /* page background */
+  --panel: #ffffff; /* chart panels */
+  --line: #d9d9d9; /* borders and axis lines */
+  --text: #000000;
+  --muted: #555555; /* secondary text: 7.5:1 on white */
+  --star: #1757ac; /* UI accent: buttons, links, sliders */
+  --ink-mark: #191919; /* thin outline that keeps light marks visible on white */
+  --chance: #9c9c9c; /* de-emphasized marks */
+  /* Star marks: validated for color-blind separation on white (dataviz validator, all pairs).
+     Amber and pink sit below 3:1 on white, so they carry a dark outline and are always
+     named in the legend and hover readouts. */
+  --mark-star: #f2a600;
+  --mark-lost: #6a4ce2;
+  --mark-fake: #ee7fac;
 }
 * { box-sizing: border-box; }
 body {
@@ -22,6 +26,7 @@ h1 { font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1.1; margin: 1rem 0; }
 h2 { margin: 0 0 .25rem; }
 header p { font-size: 1.25rem; color: var(--muted); max-width: 36rem; }
 header p.team { font-size: .95rem; margin: -.5rem 0 1rem; }
+header p.intro { font-size: 1.0625rem; color: var(--text); max-width: 46rem; }
 section { margin-bottom: 4rem; }
 .view { margin-top: 1rem; min-height: 18rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .placeholder { display: grid; place-items: center; color: var(--muted); padding: 1rem; text-align: center; }
@@ -33,7 +38,7 @@ a { color: var(--star); }
   position: sticky; top: 0; z-index: 10;
   max-width: 60rem; margin: 0 auto; padding: .75rem 1.25rem;
   display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
-  background: rgba(11, 16, 38, .94); border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, .95); border-bottom: 1px solid var(--line);
   backdrop-filter: blur(6px);
 }
 .player-bar select, .player-bar button {
@@ -41,7 +46,7 @@ a { color: var(--star); }
   border: 1px solid var(--line); border-radius: 6px; padding: .35rem .6rem;
 }
 .player-bar select { flex: 1 1 18rem; min-width: 0; }
-.player-bar button.play { min-width: 5.5rem; background: var(--star); color: var(--sky); border-color: var(--star); font-weight: 600; cursor: pointer; }
+.player-bar button.play { min-width: 5.5rem; background: var(--star); color: #ffffff; border-color: var(--star); font-weight: 600; cursor: pointer; }
 .player-bar button:disabled { opacity: .5; cursor: default; }
 .clock { font-variant-numeric: tabular-nums; color: var(--muted); }
 .credit { flex-basis: 100%; margin: 0; font-size: .85rem; color: var(--muted); }
@@ -61,7 +66,7 @@ a { color: var(--star); }
 
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .5rem; font-size: .85rem; color: var(--muted); }
 .ramp { display: inline-block; width: 8rem; height: .6rem; border-radius: 2px; border: 1px solid var(--line); }
-.key-star { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: var(--mark-star); }
+.key-star { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: var(--mark-star); box-shadow: 0 0 0 .75px var(--ink-mark); }
 .key-box { display: inline-block; width: 14px; height: 10px; margin-left: 1rem; border: 1px solid var(--text); }
 
 /* Charts: canvas heatmap with an SVG layer on top */
@@ -70,17 +75,17 @@ a { color: var(--star); }
 .axis text { fill: var(--muted); font: 12px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .axis path, .axis line { stroke: var(--line); }
 .axis-title { fill: var(--muted); font: 12px system-ui, sans-serif; }
-.playhead { stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+.playhead { stroke: var(--text); stroke-width: 1.5; pointer-events: none; }
 .hit { fill: transparent; cursor: crosshair; }
 .hover { pointer-events: none; }
-.crosshair { stroke: #fff; stroke-opacity: .5; stroke-width: 1; }
-.star { fill: var(--mark-star); stroke: var(--sky); stroke-width: 1.5; pointer-events: none; }
-.neighborhood { fill: rgba(255, 255, 255, .06); stroke: var(--text); stroke-width: 1; }
+.crosshair { stroke: var(--text); stroke-opacity: .45; stroke-width: 1; }
+.star { fill: var(--mark-star); stroke: var(--ink-mark); stroke-width: .75; pointer-events: none; }
+.neighborhood { fill: rgba(0, 0, 0, .05); stroke: var(--text); stroke-width: 1; }
 .star-ring { fill: none; stroke: var(--text); stroke-width: 2; }
 .tooltip {
   position: absolute; z-index: 2; pointer-events: none; max-width: 17rem;
-  padding: .45rem .6rem; border-radius: 6px; background: #0b1026; border: 1px solid var(--line);
-  font-size: .85rem; box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+  padding: .45rem .6rem; border-radius: 6px; background: #ffffff; border: 1px solid var(--line);
+  font-size: .85rem; box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
 }
 .tooltip strong { display: block; color: var(--text); }
 .tooltip span { color: var(--muted); }
@@ -101,7 +106,7 @@ a { color: var(--star); }
 .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .segmented button { font: inherit; font-size: .9rem; color: var(--muted); background: transparent; border: 0; padding: .3rem .7rem; cursor: pointer; }
 .segmented button + button { border-left: 1px solid var(--line); }
-.segmented button[aria-pressed="true"] { background: var(--line); color: var(--text); }
+.segmented button[aria-pressed="true"] { background: #e3ebf7; color: var(--text); }
 .segmented button:disabled { opacity: .4; cursor: default; }
 button.ghost { font: inherit; font-size: .9rem; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: .3rem .7rem; cursor: pointer; }
 button.ghost:disabled { opacity: .4; cursor: default; }
@@ -109,18 +114,18 @@ button.ghost:disabled { opacity: .4; cursor: default; }
 .status { color: var(--star); font-size: .85rem; }
 .view.working .chart { opacity: .7; }
 .hit.paint { cursor: none; touch-action: none; }
-.brush { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: none; pointer-events: none; }
+.brush { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-dasharray: none; pointer-events: none; }
 
 .star.lost { fill: none; stroke: var(--mark-lost); stroke-width: 1.5; }
 .star.fake { fill: var(--mark-fake); }
 .key-lost { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; border: 1.5px solid var(--mark-lost); }
-.key-fake { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: var(--mark-fake); }
-.key-erased { display: inline-block; width: 14px; height: 10px; margin-left: 1rem; background: rgba(255, 255, 255, .35); }
+.key-fake { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: var(--mark-fake); box-shadow: 0 0 0 .75px var(--ink-mark); }
+.key-erased { display: inline-block; width: 14px; height: 10px; margin-left: 1rem; background: rgba(25, 25, 25, .25); }
 
 /* Watch the match */
 .verdict { margin: 0 0 .25rem; font-size: 1.15rem; }
-.verdict .right { color: #53c556; }
-.verdict .wrong { color: var(--mark-fake); }
+.verdict .right { color: #006c10; }
+.verdict .wrong { color: #b3261e; }
 .match-grid { display: grid; grid-template-columns: minmax(15rem, 2fr) 3fr; gap: 1.5rem; margin-top: .75rem; }
 @media (max-width: 760px) { .match-grid { grid-template-columns: minmax(0, 1fr); } }
 .match-grid > * { min-width: 0; }
@@ -130,14 +135,14 @@ button.ghost:disabled { opacity: .4; cursor: default; }
   font: inherit; text-align: left; color: var(--text); background: transparent;
   border: 1px solid transparent; border-radius: 6px; padding: .4rem .5rem; cursor: pointer;
 }
-.leaderboard .row:hover { background: rgba(255, 255, 255, .04); }
-.leaderboard .row[aria-pressed="true"] { border-color: var(--line); background: rgba(255, 255, 255, .06); }
+.leaderboard .row:hover { background: rgba(0, 0, 0, .03); }
+.leaderboard .row[aria-pressed="true"] { border-color: var(--line); background: rgba(0, 0, 0, .05); }
 .leaderboard .rank { color: var(--muted); font-variant-numeric: tabular-nums; }
 .leaderboard .name { display: grid; gap: .1rem; min-width: 0; }
 .leaderboard .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .leaderboard .artist { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .leaderboard .track { height: 6px; }
-.leaderboard .bar { display: block; height: 6px; border-radius: 0 3px 3px 0; background: #a9b3d9; opacity: .6; }
+.leaderboard .bar { display: block; height: 6px; border-radius: 0 3px 3px 0; background: var(--chance); opacity: .6; }
 .leaderboard .is-playing .bar { background: var(--mark-star); opacity: 1; }
 .leaderboard .score { font-variant-numeric: tabular-nums; font-weight: 600; }
 .leaderboard .empty { color: var(--muted); }
@@ -145,14 +150,14 @@ button.ghost:disabled { opacity: .4; cursor: default; }
 .mini-chart { position: relative; width: 100%; }
 .mini-chart svg { position: absolute; top: 0; left: 0; } /* absolute, so a stale width can't hold the layout open */
 .grid line { stroke: var(--line); stroke-opacity: .5; }
-.dot.agree { fill: var(--mark-star); stroke: var(--panel); stroke-width: 1; }
-.dot.chance { fill: #a9b3d9; fill-opacity: .55; }
-.dot.hovered { fill: #fff; fill-opacity: 1; }
-.diagonal { stroke: var(--mark-star); stroke-opacity: .45; stroke-width: 1.5; }
+.dot.agree { fill: var(--mark-star); stroke: var(--ink-mark); stroke-width: .75; }
+.dot.chance { fill: var(--chance); fill-opacity: .6; }
+.dot.hovered { fill: var(--text); fill-opacity: 1; }
+.diagonal { stroke: var(--mark-star); stroke-opacity: .7; stroke-width: 1.5; }
 .bar.agree { fill: var(--mark-star); }
-.bar.chance { fill: #a9b3d9; fill-opacity: .55; }
-.annotation { fill: var(--text); font: 12px system-ui, sans-serif; }
-.key-chance { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: #a9b3d9; opacity: .7; }
+.bar.chance { fill: var(--chance); fill-opacity: .6; }
+.annotation { fill: var(--text); font: 12px system-ui, sans-serif; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+.key-chance { display: inline-block; width: 8px; height: 8px; margin-left: 1rem; border-radius: 50%; background: var(--chance); opacity: .7; }
 
 /* The weak spot */
 .record { margin: 0 0 1rem; color: var(--muted); font-size: .95rem; }
@@ -161,7 +166,7 @@ button.ghost:disabled { opacity: .4; cursor: default; }
 @media (max-width: 760px) { .match-grid.wide-first, .match-grid.even { grid-template-columns: minmax(0, 1fr); } }
 h3 { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
 .orig { fill: none; stroke: var(--mark-star); stroke-width: 1.5; }
-.fast { fill: var(--mark-fake); stroke: var(--panel); stroke-width: 1; }
+.fast { fill: var(--mark-fake); stroke: var(--ink-mark); stroke-width: .75; }
 .pair { stroke-width: 2; }
 .pair.orig { stroke: var(--mark-star); }
 .pair.fast { stroke: var(--mark-fake); }
@@ -171,11 +176,11 @@ h3 { margin: 1.5rem 0 .25rem; font-size: 1.05rem; }
 .card th, .card td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--line); }
 .card thead th { color: var(--muted); font-weight: 600; }
 .card tbody th { color: var(--muted); font-weight: 400; }
-.card td.changed { color: var(--mark-fake); font-weight: 600; }
+.card td.changed { color: #a3175a; font-weight: 600; } /* dark pink: readable text, same hue as the sped-up stars */
 .card caption { text-align: left; color: var(--muted); padding: .5rem 0 .25rem; }
-.curve { fill: none; stroke: #338ced; stroke-width: 2; }
-.point { fill: #338ced; stroke: var(--panel); stroke-width: 1.5; }
-.current { stroke: #fff; stroke-width: 1.5; }
+.curve { fill: none; stroke: #257de0; stroke-width: 2; }
+.point { fill: #257de0; stroke: var(--panel); stroke-width: 1.5; }
+.current { stroke: var(--text); stroke-width: 1.5; }
 .numbers { margin-top: .75rem; color: var(--muted); }
 .numbers summary { cursor: pointer; }
 .numbers .card { width: auto; display: inline-table; margin-right: 2rem; vertical-align: top; }

@@ -151,5 +151,5 @@ export function drawLayers(chart, spec, layers) {
 /** Draws a spectrogram image into the chart's plot area at the given opacity. */
 export const drawSpectrogram = (chart, img, spec, opacity = 1) => drawLayers(chart, spec, [{ image: img.image, opacity }]);
 
-/** Loudness colors: one hue, from the panel color (quiet) up to light blue (loud). */
-export const loudnessColor = d3.interpolateRgbBasis(["#141b3a", "#0f4a96", "#257de0", "#84b9f3", "#cce3fd"]);
+/** Loudness colors: one hue (blue), from white (quiet) to dark blue (loud), so loudness reads as darkness on a white page. */
+export const loudnessColor = d3.interpolateRgbBasis(["#ffffff", "#cce3fd", "#84b9f3", "#257de0", "#1757ac", "#0e3d7e"]);

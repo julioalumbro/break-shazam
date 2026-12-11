@@ -10,7 +10,7 @@ export const SECTIONS = [
   {
     id: "see",
     title: "See the sound",
-    text: "A spectrogram turns sound into a picture. Time runs left to right, pitch runs bottom to top, and brighter means louder. Every beat, note, and voice leaves a shape.",
+    text: "A spectrogram turns sound into a picture. Time runs left to right, pitch runs bottom to top, and darker means louder. Every beat, note, and voice leaves a shape.",
     mount: mountSpectrogram,
   },
   {

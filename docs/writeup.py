@@ -19,8 +19,8 @@ from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate
 # ---- Fill these in -------------------------------------------------------------------
 TEAM = "Benjamin Li, Matthew Chin, Julio Gabriel Alumbro"
 GROUP = "31"
-DEMO_URL = "[GitHub Pages URL]"
-REPO_URL = "[GitHub repository URL]"
+DEMO_URL = "https://julioalumbro.github.io/break-shazam/"
+REPO_URL = "https://github.com/julioalumbro/break-shazam"
 INSPIRATION = "[Example visualizations that inspired this project]"
 # ---------------------------------------------------------------------------------------
 
@@ -91,10 +91,15 @@ pct = lambda v: f"{v:g}%"
 # ---- Title block -------------------------------------------------------------------
 P("Break Shazam", title)
 P("An interactive explainer of how audio fingerprinting recognizes a song, and how to fool it", subtitle)
+def url(text):
+    """A clickable link, or a highlighted placeholder if the URL isn't known yet."""
+    return todo(text) if text.startswith("[") else f'<link href="{text}" color="#1b64be">{text}</link>'
+
+
 story.append(table([
     ["Team", todo(TEAM), "Group", todo(GROUP)],
-    ["Live demo", todo(DEMO_URL), "Code repository", todo(REPO_URL)],
-], [0.8 * inch, 2.9 * inch, 1.0 * inch, 2.3 * inch], header=False))
+    ["Live demo", url(DEMO_URL), "Code repository", url(REPO_URL)],
+], [0.75 * inch, 2.75 * inch, 0.95 * inch, 2.55 * inch], header=False))
 
 # ---- Problem -----------------------------------------------------------------------
 P("The visualization problem", h1)
